@@ -1,10 +1,110 @@
 @import "tailwindcss";
 
+/* Lets you use dark:... classes when <html data-theme="dark"> is set */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* 1. STATIC TOKENS (same in both light and dark mode) */
 @theme {
+  /* Brand & status colors */
+  --color-brand: #635fc7;
+  --color-brand-hover: #a8a4ff;
+  --color-danger: #d54044;
+  --color-danger-hover: #ff9898;
+
+  /* Column status dots */
+  --color-dot-cyan: #49c4e5;
+  --color-dot-purple: #8471f2;
+  --color-dot-green: #67e2ae;
+
+  /* Typography scale (size + line-height + weight bundled into one class) */
+  --text-title-xl: 1.5rem;
+  --text-title-xl--line-height: 1.875rem;
+  --text-title-xl--font-weight: 700;
+
+  --text-title-lg: 1.125rem;
+  --text-title-lg--line-height: 1.4375rem;
+  --text-title-lg--font-weight: 700;
+
+  --text-title-md: 0.9375rem;
+  --text-title-md--line-height: 1.1875rem;
+  --text-title-md--font-weight: 700;
+
+  --text-title-sm: 0.75rem;
+  --text-title-sm--line-height: 0.9375rem;
+  --text-title-sm--font-weight: 700;
+  --text-title-sm--letter-spacing: 0.2em;
+
+  --text-body: 0.8125rem;
+  --text-body--line-height: 1.4375rem;
+  --text-body--font-weight: 500;
+
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 0.9375rem;
+  --text-caption--font-weight: 700;
+
+  /* Shadows */
+  --shadow-card: 0 4px 6px rgb(54 78 126 / 0.1);
+  --shadow-dropdown: 0 10px 20px rgb(54 78 126 / 0.25);
+
+  /* Helpful layout spacing (optional) */
+  --spacing-sidebar: 18.75rem; /* 300px -> lets you write w-sidebar */
+  --spacing-header: 6rem; /* 96px  -> lets you write h-header */
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* 2. DYNAMIC TOKENS (point to CSS variables that swap in dark mode) */
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+
+  --color-page: var(--page-bg);
+  --color-card: var(--card-bg);
+  --color-border: var(--border-color);
+  --color-text-main: var(--text-main);
+  --color-text-muted: var(--text-muted);
+  --color-btn-secondary: var(--btn-secondary);
+  --color-btn-secondary-hover: var(--btn-secondary-hover);
+  --color-column-top: var(--column-top);
+  --color-column-bottom: var(--column-bottom);
+}
+
+/* 3. LIGHT & DARK VALUES + BASE STYLES */
+@layer base {
+  :root {
+    color-scheme: light;
+
+    --page-bg: #f4f7fd;
+    --card-bg: #ffffff;
+    --border-color: #e4ebfa;
+    --text-main: #000112;
+    --text-muted: #828fa3;
+    --btn-secondary: rgb(99 95 199 / 0.1);
+    --btn-secondary-hover: rgb(99 95 199 / 0.25);
+    --column-top: #e9effa;
+    --column-bottom: rgb(233 239 250 / 0.5);
+  }
+
+  [data-theme="dark"] {
+    color-scheme: dark;
+
+    --page-bg: #20212c;
+    --card-bg: #2b2c37;
+    --border-color: #3e3f4e;
+    --text-main: #ffffff;
+    --text-muted: #828fa3;
+    --btn-secondary: #ffffff;
+    --btn-secondary-hover: #d8d7f1;
+    --column-top: rgb(43 44 55 / 0.25);
+    --column-bottom: rgb(43 44 55 / 0.125);
+  }
+
+  body {
+    @apply bg-page text-text-main font-sans;
+  }
+
+  button:not(:disabled) {
+    @apply cursor-pointer;
+  }
+
+  :focus-visible {
+    @apply outline-brand outline-2 outline-offset-2;
+  }
 }

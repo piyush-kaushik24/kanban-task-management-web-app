@@ -1,4 +1,5 @@
 import { sql } from "@/lib/db";
+import { NextResponse } from "next/server";
 
 async function createTables() {
   await sql`CREATE TABLE IF NOT EXISTS users_kanban(
@@ -47,6 +48,20 @@ async function createTables() {
     task_id INTEGER REFERENCES tasks_kanban(id) ON DELETE CASCADE NOT NULL,
     title TEXT NOT NULL,
     is_completed BOOLEAN DEFAULT FALSE NOT NULL,
-    UNIQUE(tasks_id,title)
+    UNIQUE(task_id,title)
  ) `;
+}
+export async function GET() {
+  try {
+    await createTables();
+    return NextResponse.json({
+      message: "Seeded successfully with users and auth tables!",
+    });
+  } catch (err: unknown) {
+    console.error("Seed error:", err);
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to seed database" },
+      { status: 500 },
+    );
+  }
 }
