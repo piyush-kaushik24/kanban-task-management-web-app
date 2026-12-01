@@ -1,8 +1,14 @@
 import React from "react";
-type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement>;
+type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  type?: string;
+};
 
-function Button({ children, ...props }: ButtonProps) {
-  return <button {...props}>{children}</button>;
+function Button({ type = "button", children, ...props }: ButtonProps) {
+  return (
+    <button type={type} {...props}>
+      {children}
+    </button>
+  );
 }
 
 export default Button;
