@@ -4,6 +4,7 @@ import bcrypt from "bcrypt";
 import { sql } from "./db";
 import { cookies } from "next/headers";
 import { AuthUser } from "@/types/types";
+import { redirect } from "next/navigation";
 
 export async function signup(formdata: FormData) {
   const rawName = formdata.get("name");
@@ -127,6 +128,7 @@ export async function login(formdata: FormData) {
     expires: expiresAt,
     path: "/",
   });
+  redirect("/tasks");
 }
 
 export async function getCurrentUser(): Promise<AuthUser | null> {

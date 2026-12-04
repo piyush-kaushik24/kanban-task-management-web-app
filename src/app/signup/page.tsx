@@ -62,7 +62,6 @@ function SignUp() {
             }
             setForm({ ...form, name: e.target.value });
           }}
-          formError={error}
           errorMessage={error?.name}
         />
 
@@ -79,7 +78,6 @@ function SignUp() {
             }
             setForm({ ...form, email: e.target.value });
           }}
-          formError={error}
           errorMessage={error?.email}
         />
 
@@ -96,7 +94,6 @@ function SignUp() {
             }
             setForm({ ...form, password: e.target.value });
           }}
-          formError={error}
           errorMessage={error?.password}
         />
 
@@ -113,7 +110,6 @@ function SignUp() {
             }
             setForm({ ...form, confirmPassword: e.target.value });
           }}
-          formError={error}
           errorMessage={error?.confirmPassword}
         />
         <div className="flex justify-center">

@@ -49,7 +49,6 @@ function Login() {
             }
             setForm({ ...form, email: e.target.value });
           }}
-          formError={error}
           errorMessage={error?.email}
         />
         <Input
@@ -65,7 +64,6 @@ function Login() {
             }
             setForm({ ...form, password: e.target.value });
           }}
-          formError={error}
           errorMessage={error?.password}
         />
         <div className="flex justify-center">

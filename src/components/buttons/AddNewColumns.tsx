@@ -1,9 +1,9 @@
-"use client";
-import Button from "./buttons/button";
-import IconSvg from "./IconSvg";
+import AddNewBoard from "../AddNewBoard";
+import Button from "./button";
+import IconSvg from "../IconSvg";
 import { ICON } from "@/constants/Icons";
 
-function AddNewColumn() {
+function AddNewColumns() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center px-4">
       <h1 className="text-title-lg text-text-muted text-center">
@@ -13,8 +13,9 @@ function AddNewColumn() {
         <IconSvg icon={ICON.addTaskMobile} className="h-2" />
         <span>Add New Column</span>
       </Button>
+      <AddNewBoard />
     </main>
   );
 }
 
-export default AddNewColumn;
+export default AddNewColumns;
