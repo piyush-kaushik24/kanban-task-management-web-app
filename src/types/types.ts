@@ -3,11 +3,30 @@ export type BoardRow = {
   boardName: string;
   columnId: number | null;
   colName: string | null;
+  taskId: number | null;
+  taskName: string | null;
+  taskDescription: string | null;
+  subTaskId: number | null;
+  subTaskTitle: string | null;
+  status: boolean;
 };
 
 export type Column = {
   id: number;
   name: string;
+  task: Task[];
+};
+export type Task = {
+  id: number;
+  title: string;
+  description: string;
+  subTask: SubTask[];
+};
+
+export type SubTask = {
+  subTaskId: number;
+  subTaskTitle: string;
+  status: boolean;
 };
 
 export type Board = {

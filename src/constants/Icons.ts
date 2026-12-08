@@ -14,3 +14,4 @@ export const ICON = {
   logoLight: "/icons/logo-light.svg",
   logoMobile: "/icons/logo-mobile.svg",
 } as const;
+

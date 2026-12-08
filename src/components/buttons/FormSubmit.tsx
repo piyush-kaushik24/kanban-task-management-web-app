@@ -4,15 +4,16 @@ import { useFormStatus } from "react-dom";
 
 type FormSubmitProps = {
   children: string;
+  className?: string;
 };
 
-function FormSubmit({ children }: FormSubmitProps) {
+function FormSubmit({ children, className = "" }: FormSubmitProps) {
   const { pending } = useFormStatus();
   return (
     <div>
       <Button
         type="submit"
-        className="bg-brand rounded-full px-10 py-2 text-white font-medium"
+        className={`bg-brand rounded-full font-medium text-white ${className}`}
       >
         {children}
       </Button>

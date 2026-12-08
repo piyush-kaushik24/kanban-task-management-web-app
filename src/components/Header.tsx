@@ -5,26 +5,36 @@ import { useState } from "react";
 import Button from "./buttons/button";
 import { Board } from "@/types/types";
 import BoardMenu from "./BoardMenu";
+import AddNewTask from "./AddNewTask";
 type HeaderProps = {
   board: Board[];
-  boardSelected: number;
+  boardSelected: number | null;
   onBoardSelect: (id: number) => void;
+  onAddBoard: (status: boolean) => void;
 };
 
-function Header({ board, boardSelected, onBoardSelect }: HeaderProps) {
+function Header({
+  board,
+  boardSelected,
+  onBoardSelect,
+  onAddBoard,
+}: HeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isTaskMenuOpen, setIsTaskMenuOpen] = useState(false);
+  const findBoard = board.find((b) => b.id === boardSelected);
+  const currentBoard = findBoard?.name ?? "";
+  function handleBoardMenu(status:boolean) {
+    setIsMenuOpen(status)
+  }
 
   return (
     <div className="relative">
       <header className="bg-card flex h-16 items-center justify-between px-4">
         <div className="flex items-center gap-2">
           <IconSvg icon={ICON.logoMobile} className="h-6" />
-          {board.map(({ id, name }) => (
-            <div key={id}>
-              {boardSelected === id && <p className="text-title-xl">{name}</p>}
-            </div>
-          ))}
-
+          <div className="text-title-xl">
+            {findBoard ? <p>{currentBoard}</p> : <p>No boards</p>}
+          </div>
           <Button
             aria-expanded={isMenuOpen}
             onClick={() => setIsMenuOpen(!isMenuOpen)}
@@ -38,7 +48,10 @@ function Header({ board, boardSelected, onBoardSelect }: HeaderProps) {
           </Button>
         </div>
         <div className="flex items-center gap-3">
-          <Button className="bg-brand flex h-8 w-12 items-center justify-center rounded-full">
+          <Button
+            className="bg-brand flex h-8 w-12 items-center justify-center rounded-full"
+            onClick={() => setIsTaskMenuOpen(!isTaskMenuOpen)}
+          >
             <IconSvg icon={ICON.addTaskMobile} />
           </Button>
 
@@ -47,7 +60,18 @@ function Header({ board, boardSelected, onBoardSelect }: HeaderProps) {
           </Button>
         </div>
       </header>
-      {isMenuOpen && <BoardMenu board={board} onBoardSelect={onBoardSelect} />}
+      {isTaskMenuOpen && (
+        <AddNewTask board={board} boardSelected={boardSelected} />
+      )}
+
+      {isMenuOpen && (
+        <BoardMenu
+          board={board}
+          onBoardSelect={onBoardSelect}
+          onAddBoard={onAddBoard}
+          onMenuOpen = {handleBoardMenu}
+        />
+      )}
     </div>
   );
 }
