@@ -75,7 +75,7 @@ export async function addTask(formdata: FormData) {
   const subtaskError = subtask.map((task) =>
     task === "" ? "Can't be empty" : "",
   );
-  const hasSubtaskError = subtaskError.some((err) => err !== "");
+  const hasSubtaskError = subtaskError.some((err) => err === "");
 
   if (!title || !description || hasSubtaskError) {
     return {
@@ -110,5 +110,176 @@ export async function addTask(formdata: FormData) {
       VALUES(${user?.id} ,${insertTask.id},${task})`,
     ),
   );
-  revalidatePath('/dashboard')
+  revalidatePath("/dashboard");
+}
+
+export async function editTask(formData: FormData) {
+  const rawTitle = formData.get("title");
+  const rawDescription = formData.get("description");
+  const rawSubtasks = formData.getAll("subtask");
+  const rawTaskId = formData.get("taskId");
+  const rawSubtasksId = formData.getAll("subtaskId");
+  const rawColId = formData.get("colId");
+
+  const subtaskIds = rawSubtasksId.map((id) =>
+    typeof id === "string" && id !== "" ? Number(id) : null,
+  );
+
+  const title = typeof rawTitle === "string" ? rawTitle.trim() : "";
+  const description =
+    typeof rawDescription === "string" ? rawDescription.trim() : "";
+  const taskId = Number(rawTaskId);
+  const colId = Number(rawColId);
+
+  const subtask = rawSubtasks.map((task) =>
+    typeof task === "string" ? task.trim() : "",
+  );
+
+  const subtaskError = subtask.map((error) =>
+    error === "" ? "Can't be empty" : "",
+  );
+  const hasError = subtask.some((err) => err === "");
+
+  if (!title || !description || hasError) {
+    return {
+      error: {
+        title: title ? "" : "Title can't be empty",
+        description: description ? "" : "Description can't be empty",
+        subtask: subtaskError,
+      },
+    };
+  }
+
+  const user = await requireUser();
+  if (!user) {
+    return null;
+  }
+
+  const [colExist] = await sql`
+  SELECT id ,user_id FROM columns_kanban
+  WHERE id = ${colId}
+  AND user_id = ${user.id}`;
+
+  if (!colExist) {
+    return null;
+  }
+  await sql`
+  UPDATE tasks_kanban
+  SET column_id = ${colExist.id},
+  title = ${title},
+  description = ${description}
+  WHERE id = ${taskId}
+  AND user_id = ${user.id}`;
+
+  const existingSubtasks = await sql`
+  SELECT id FROM subtasks_kanban
+  WHERE task_id = ${taskId}
+  AND user_id = ${user.id}`;
+
+  for (const row of existingSubtasks) {
+    if (!subtaskIds.includes(row.id)) {
+      await sql`
+      DELETE FROM subtasks_kanban
+      WHERE id = ${row.id}
+      AND user_id = ${user.id}
+      AND task_id = ${taskId}`;
+    }
+  }
+
+  await Promise.all(
+    subtask.map((title, index) => {
+      const id = subtaskIds[index];
+
+      if (id !== null) {
+        return sql`
+        UPDATE subtasks_kanban
+        SET title = ${title}
+        WHERE id = ${id}
+        AND task_id = ${taskId}
+        AND user_id = ${user.id}
+      `;
+      }
+
+      return sql`
+      INSERT INTO subtasks_kanban (user_id, task_id, title)
+      VALUES (${user.id}, ${taskId}, ${title})
+    `;
+    }),
+  );
+
+  revalidatePath("/dashboard");
+}
+
+export async function editBoard(formData: FormData) {
+  const rawBoard = formData.get("board");
+  const rawColumns = formData.getAll("column");
+  const rawBoardId = formData.get("boardId");
+  const rawColId = formData.getAll("colId");
+
+  const board = typeof rawBoard === "string" ? rawBoard.trim() : "";
+  const columns = rawColumns.map((col) =>
+    typeof col === "string" ? col.trim() : "",
+  );
+  const boardId = Number(rawBoardId);
+  const colIds = rawColId.map((id) =>
+    typeof id === "string" && id !== "" ? Number(id) : null,
+  );
+
+  const colError = columns.map((err) => (err === "" ? "Can't be empty" : ""));
+  const hasError = colError.some((err) => err !== "");
+
+  if (!board || hasError) {
+    return {
+      error: {
+        board: board ? "" : "Board can't be empty",
+        column: colError,
+      },
+    };
+  }
+
+  const user = await requireUser();
+  if (!user) {
+    return null;
+  }
+
+  await sql`
+  UPDATE boards_kanban
+  SET board_name = ${board}
+  WHERE id = ${boardId}
+  AND user_id = ${user.id}`;
+
+  const existingCols = await sql`
+  SELECT id FROM columns_kanban
+  WHERE board_id = ${boardId}
+  AND user_id = ${user.id}`;
+
+  for (const row of existingCols) {
+    if (!colIds.includes(row.id)) {
+      await sql`
+      DELETE FROM columns_kanban
+      WHERE id = ${row.id}
+      AND board_id = ${boardId}
+      AND user_id = ${user.id}`;
+    }
+  }
+
+  await Promise.all(
+    columns.map((title, index) => {
+      const id = colIds[index];
+      if (id !== null) {
+        return sql`
+        UPDATE columns_kanban
+        SET columns_name = ${title}
+        WHERE id = ${id}
+        AND board_id = ${boardId}
+        AND user_id = ${user.id}
+        `;
+      }
+      return sql`
+      INSERT INTO columns_kanban (user_id, board_id, columns_name,position)
+      VALUES (${user.id}, ${boardId}, ${title}, 40)
+    `;
+    }),
+  );
+  revalidatePath("/dashboard");
 }

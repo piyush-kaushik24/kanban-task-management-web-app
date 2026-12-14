@@ -5,9 +5,10 @@ import IconSvg from "@/components/IconSvg";
 import Input from "@/components/Input";
 import { ICON } from "@/constants/Icons";
 import { addNewBoard } from "@/lib/actions";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import FormSubmit from "./buttons/FormSubmit";
 import { FormError } from "@/types/types";
+import Dialog from "./Dialog";
 
 type NewColumn = {
   id: string;
@@ -26,20 +27,6 @@ function AddNewBoard({ onBoardOpen, isOpen }: AddNewBoardProps) {
   const [form, setForm] = useState({
     board: "",
   });
-  const dialogRef = useRef<HTMLDialogElement | null>(null);
-  useEffect(() => {
-    const dialog = dialogRef.current;
-
-    if (!dialog) {
-      return;
-    }
-    if (isOpen && !dialog.open) {
-      dialog.showModal();
-    } else if (!isOpen && dialog.open) {
-      dialog.close();
-    }
-  }, [isOpen]);
-
   async function handleAddBoard(formdata: FormData) {
     setError(null);
     const result = await addNewBoard(formdata);
@@ -76,17 +63,7 @@ function AddNewBoard({ onBoardOpen, isOpen }: AddNewBoardProps) {
   }
 
   return (
-    <dialog
-      ref={dialogRef}
-      onClose={() => onBoardOpen(false)}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) {
-          onBoardOpen(false);
-        }
-      }}
-
-      className="fixed top-1/2 left-1/2 flex w-full -translate-x-1/2 -translate-y-1/2 flex-col"
-    >
+    <Dialog onOpen={onBoardOpen} isOpen={isOpen}>
       <div className="flex flex-col gap-6 p-6">
         <p>Add New Board</p>
         <form action={handleAddBoard}>
@@ -147,7 +124,7 @@ function AddNewBoard({ onBoardOpen, isOpen }: AddNewBoardProps) {
           <FormSubmit className="w-full py-3">Create New Board</FormSubmit>
         </form>
       </div>
-    </dialog>
+    </Dialog>
   );
 }
 

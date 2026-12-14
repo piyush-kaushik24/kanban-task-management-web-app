@@ -27,7 +27,6 @@ async function Dashboard() {
     ORDER BY c.position ASC , t.position ASC
 `) as BoardRow[];
 
-  console.log(rows);
   const boardMap = new Map<number, Board>();
   const colMap = new Map<number, Column>();
   const taskMap = new Map<number, Task>();
@@ -94,10 +93,8 @@ async function Dashboard() {
       status: row.status,
     });
   }
-  console.log(boardMap);
 
   const boards = Array.from(boardMap.values());
-  console.log(boards);
 
   return (
     <div className="bg-page min-h-screen">

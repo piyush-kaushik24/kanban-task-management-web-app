@@ -24,7 +24,7 @@ export type Task = {
 };
 
 export type SubTask = {
-  subTaskId: number;
+  subTaskId: number  ;
   subTaskTitle: string;
   status: boolean;
 };
@@ -48,3 +48,4 @@ export type AuthUser = {
   id: number;
   username: string;
 };
+
