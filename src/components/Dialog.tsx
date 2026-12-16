@@ -26,7 +26,7 @@ function Dialog({ children, onOpen, isOpen }: DialogProps) {
           onOpen(false);
         }
       }}
-      className="fixed top-1/2 left-1/2 w-[90%] -translate-x-1/2 -translate-y-1/2"
+      className="fixed top-1/2 left-1/2 w-[90%] -translate-x-1/2 -translate-y-1/2 rounded-xl"
     >
       {children}
     </dialog>

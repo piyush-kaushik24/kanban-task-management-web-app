@@ -1,17 +1,20 @@
 "use client";
 import { useEffect, useRef } from "react";
 import Button from "./buttons/button";
+import { MenuProps } from "@/types/types";
+
 type ActionMenuProps = {
-  onEdit: (status: boolean) => void;
-  onAction: (status: boolean) => void;
+  onClose: (status: boolean) => void;
+  menu: MenuProps[];
 };
-function ActionMenu({ onEdit, onAction }: ActionMenuProps) {
-  const actionRef = useRef<HTMLDivElement | null>(null);
+
+function ActionsMenu({ onClose, menu }: ActionMenuProps) {
+  const actionRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
     function handleClick(e: MouseEvent) {
       const action = actionRef.current;
       if (!action?.contains(e.target as Node)) {
-        onAction(false);
+        onClose(false);
       }
     }
     document.addEventListener("click", handleClick);
@@ -19,24 +22,24 @@ function ActionMenu({ onEdit, onAction }: ActionMenuProps) {
     return () => {
       document.removeEventListener("click", handleClick);
     };
-  }, [onAction]);
+  }, [onClose]);
 
-  const menu = ["Edit Task", " Delete Task "] as const;
   return (
     <nav
       ref={actionRef}
-      className="bg-card shadow-dropdown text-text-muted absolute top-20 right-10 w-1/2 rounded-lg p-4"
+      className="bg-card shadow-dropdown text-text-muted absolute top-0 right-10 w-1/2 rounded-lg p-4"
     >
       <ul className="space-y-4">
         {menu.map((action) => (
-          <li key={action}>
+          <li key={action.label}>
             <Button
+              className={`${action.variant === "danger" ? "text-danger" : ""}`}
               onClick={() => {
-                onAction(false);
-                onEdit(true);
+                onClose(false);
+                action.onClick();
               }}
             >
-              {action}
+              {action.label}
             </Button>
           </li>
         ))}
@@ -45,4 +48,4 @@ function ActionMenu({ onEdit, onAction }: ActionMenuProps) {
   );
 }
 
-export default ActionMenu;
+export default ActionsMenu;

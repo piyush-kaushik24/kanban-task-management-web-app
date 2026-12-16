@@ -1,11 +1,11 @@
 "use client";
 import { Board } from "@/types/types";
 import { useState } from "react";
+import Select from "./Select";
 
 type StatusMenuProps = {
   board: Board[];
   boardSelected: number | null;
- 
 };
 
 function StatusMenu({ board, boardSelected }: StatusMenuProps) {
@@ -20,13 +20,11 @@ function StatusMenu({ board, boardSelected }: StatusMenuProps) {
   return (
     <div>
       <label htmlFor="task-status"></label>
-      <select
+      <Select
         name="status"
         id="task-status"
         onChange={(e) => setColSelected(e.target.value)}
         value={colSelected}
-        className="w-full bg-yellow-300"
-        
       >
         {board
           .filter(({ id }) => id === boardSelected)
@@ -37,8 +35,7 @@ function StatusMenu({ board, boardSelected }: StatusMenuProps) {
               </option>
             )),
           )}
-      </select>
-
+      </Select>
       <input type="hidden" name="colId" value={currentCol?.id ?? ""} />
     </div>
   );

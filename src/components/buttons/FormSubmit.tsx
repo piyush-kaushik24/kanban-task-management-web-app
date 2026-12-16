@@ -5,19 +5,19 @@ import { useFormStatus } from "react-dom";
 type FormSubmitProps = {
   children: string;
   className?: string;
+  text?: string;
 };
 
-function FormSubmit({ children, className = "" }: FormSubmitProps) {
+function FormSubmit({ text, children, className = "" }: FormSubmitProps) {
   const { pending } = useFormStatus();
   return (
-    <div>
-      <Button
-        type="submit"
-        className={`bg-brand rounded-full font-medium text-white ${className}`}
-      >
-        {children}
-      </Button>
-    </div>
+    <Button
+      disabled={pending}
+      type="submit"
+      className={`${pending ? "cursor-not-allowed opacity-80" : ""} bg-brand w-full rounded-full py-2 font-medium text-white ${className}`}
+    >
+      {pending ? text : children}
+    </Button>
   );
 }
 

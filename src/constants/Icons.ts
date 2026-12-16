@@ -13,5 +13,5 @@ export const ICON = {
   logoDark: "/icons/logo-dark.svg",
   logoLight: "/icons/logo-light.svg",
   logoMobile: "/icons/logo-mobile.svg",
+  logOut: "/icons/log-out.svg",
 } as const;
-

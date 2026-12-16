@@ -24,7 +24,7 @@ export type Task = {
 };
 
 export type SubTask = {
-  subTaskId: number  ;
+  subTaskId: number;
   subTaskTitle: string;
   status: boolean;
 };
@@ -49,3 +49,9 @@ export type AuthUser = {
   username: string;
 };
 
+export type MenuProps = {
+  label: string;
+  variant?: "default" | "danger";
+  onClick: () => void | Promise<void>;
+};
+export type ThemePreference = "system" | "light" | "dark";

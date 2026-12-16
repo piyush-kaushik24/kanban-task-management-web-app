@@ -283,3 +283,110 @@ export async function editBoard(formData: FormData) {
   );
   revalidatePath("/dashboard");
 }
+
+export async function deleteBoard(id: number) {
+  const user = await requireUser();
+  if (typeof id !== "number" || id < 0) {
+    return null;
+  }
+
+  const [existingId] = await sql`
+  SELECT id from boards_kanban
+  WHERE user_id = ${user?.id}
+  AND id = ${id}
+  `;
+  if (!existingId) {
+    return null;
+  }
+  await sql`
+  DELETE FROM boards_kanban
+  WHERE id = ${existingId.id}
+  AND user_id = ${user?.id}`;
+
+  revalidatePath("/dashboard");
+}
+export async function deleteTask(id: number) {
+  const user = await requireUser();
+  if (typeof id !== "number" || id < 0) {
+    return null;
+  }
+
+  const [existingId] = await sql`
+  SELECT id from tasks_kanban
+  WHERE user_id = ${user?.id}
+  AND id = ${id}
+  `;
+  if (!existingId) {
+    return null;
+  }
+  await sql`
+  DELETE FROM tasks_kanban
+  WHERE id = ${existingId.id}
+  AND user_id = ${user?.id}`;
+
+  revalidatePath("/dashboard");
+}
+
+export async function updateSubtaskStatus(id: number, status: boolean) {
+  const user = await requireUser();
+  if (!user) {
+    return;
+  }
+  if (typeof id !== "number" || id < 0 || typeof status !== "boolean") {
+    return;
+  }
+
+  const [existingSubtask] = await sql`
+  SELECT id FROM subtasks_kanban
+  WHERE user_id = ${user.id}
+  AND id = ${id} `;
+
+  if (!existingSubtask) {
+    return;
+  }
+
+  await sql`
+  UPDATE subtasks_kanban
+  SET is_completed = ${status}
+  WHERE id = ${id}
+  AND user_id = ${user.id}`;
+
+  revalidatePath("/dashboard");
+}
+export async function updateTaskCol(taskId: number, colId: number) {
+  const user = await requireUser();
+  if (
+    typeof taskId !== "number" ||
+    typeof colId !== "number" ||
+    taskId < 0 ||
+    colId < 0
+  ) {
+    return;
+  }
+  if (!user) {
+    return;
+  }
+  const [existingCol] = await sql`
+  SELECT id from columns_kanban
+  WHERE user_id = ${user.id}
+  AND id = ${colId}
+  `;
+  if (!existingCol) {
+    return;
+  }
+  const [existingTask] = await sql`
+  SELECT id  FROM tasks_kanban
+  WHERE user_id = ${user.id}
+  AND id  = ${taskId}`;
+  if (!existingTask) {
+    return;
+  }
+
+  await sql`
+  UPDATE tasks_kanban
+  SET column_id = ${colId}
+  WHERE user_id = ${user.id}
+  AND id = ${taskId}`;
+
+  revalidatePath("/dashboard");
+}

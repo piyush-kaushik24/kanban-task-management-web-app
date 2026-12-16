@@ -18,10 +18,7 @@ function Columns({ board, boardSelected }: AddNewColumnProps) {
   const currentBoard = board.find((board) => board.id === boardSelected);
 
   function handleTaskClick(colId: number, taskId: number) {
-    console.log(currentBoard);
-
     const currentCol = currentBoard?.columns.find((col) => col.id === colId);
-    console.log(currentCol);
     if (currentCol) {
       setCurrentCol(currentCol);
     }
@@ -87,8 +84,8 @@ function Columns({ board, boardSelected }: AddNewColumnProps) {
           currentCol={currentCol}
           onOpen={handleOpen}
           isOpen={isOpen}
-          board = {board}
-          boardSelected = {boardSelected}
+          board={board}
+          boardSelected={boardSelected}
         />
       )}
     </main>

@@ -1,9 +1,10 @@
 "use client";
-import { Board } from "@/types/types";
+import { Board, ThemePreference } from "@/types/types";
 import IconSvg from "./IconSvg";
 import { ICON } from "@/constants/Icons";
 import Button from "./buttons/button";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import ThemeToggle from "./ThemeToggle";
 
 type BoardMenuProps = {
   board: Board[];
@@ -23,7 +24,11 @@ function BoardMenu({
   isMenuOpen,
   selectedBoard,
   onSelect,
-}: BoardMenuProps) { 
+}: BoardMenuProps) {
+  const [theme, setTheme] = useState<ThemePreference>("system");
+  function handleTheme(theme: ThemePreference) {
+    setTheme(theme);
+  }
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -79,6 +84,7 @@ function BoardMenu({
             <IconSvg icon={ICON.board} />
             <span> + Create New Board</span>
           </Button>
+          <ThemeToggle onTheme={handleTheme} theme={theme} />
         </ul>
       </div>
     </dialog>

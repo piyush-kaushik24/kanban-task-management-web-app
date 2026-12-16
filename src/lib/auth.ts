@@ -73,6 +73,7 @@ export async function signup(formdata: FormData) {
     expires: expiresAt,
     path: "/",
   });
+  redirect("/dashboard");
 }
 
 export async function login(formdata: FormData) {
@@ -128,7 +129,7 @@ export async function login(formdata: FormData) {
     expires: expiresAt,
     path: "/",
   });
-  redirect("/tasks");
+  redirect("/dashboard");
 }
 
 export async function getCurrentUser(): Promise<AuthUser | null> {
@@ -161,4 +162,5 @@ export async function logOut() {
 
     cookieStore.delete("session_id");
   }
+  redirect("/login");
 }

@@ -95,6 +95,21 @@
     --column-top: rgb(43 44 55 / 0.25);
     --column-bottom: rgb(43 44 55 / 0.125);
   }
+  @media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+
+    --page-bg: #20212c;
+    --card-bg: #2b2c37;
+    --border-color: #3e3f4e;
+    --text-main: #ffffff;
+    --text-muted: #828fa3;
+    --btn-secondary: #ffffff;
+    --btn-secondary-hover: #d8d7f1;
+    --column-top: rgb(43 44 55 / 0.25);
+    --column-bottom: rgb(43 44 55 / 0.125);
+  }
+}
 
   body {
     @apply bg-page text-text-main font-sans;

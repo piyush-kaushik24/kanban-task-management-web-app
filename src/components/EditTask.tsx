@@ -8,6 +8,7 @@ import IconSvg from "./IconSvg";
 import { ICON } from "@/constants/Icons";
 import { Board, Column, SubTask, Task } from "@/types/types";
 import { editTask } from "@/lib/actions";
+import Select from "./Select";
 type EditTaskProps = {
   onOpen: (status: boolean) => void;
   isOpen: boolean;
@@ -64,7 +65,7 @@ function EditTask({
     if (result?.error) {
       setError(result.error);
     }
-    onOpen(false)
+    // onOpen(false)
   }
   function handleSubtaskValue(value: string, index: number) {
     setTask((prev) =>
@@ -179,7 +180,7 @@ function EditTask({
               </Button>
             </ul>
           </div>
-          <select
+          <Select
             name="colId"
             id="columns"
             value={activeCol}
@@ -190,7 +191,7 @@ function EditTask({
                 {col.name}
               </option>
             ))}
-          </select>
+          </Select>
           <FormSubmit className="w-full py-2">Create Task</FormSubmit>
           <input type="hidden" name="taskId" value={currentTask?.id} />
         </form>

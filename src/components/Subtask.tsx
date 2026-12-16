@@ -1,12 +1,15 @@
 "use client";
-import { Board, Column, SubTask, Task } from "@/types/types";
+import { Board, Column, MenuProps, SubTask, Task } from "@/types/types";
 import { useState } from "react";
 import Dialog from "./Dialog";
 import EditTask from "./EditTask";
 import Button from "./buttons/button";
 import IconSvg from "./IconSvg";
 import { ICON } from "@/constants/Icons";
-import ActionMenu from "./ActionMenu";
+import ActionsMenu from "./ActionsMenu";
+import { deleteTask, updateSubtaskStatus, updateTaskCol } from "@/lib/actions";
+import DeleteModel from "./DeleteModel";
+import Select from "./Select";
 
 type SubtaskProps = {
   currentSubTask: SubTask[] | null | undefined;
@@ -29,11 +32,15 @@ function Subtask({
   const [activeCol, setActiveCol] = useState(currentCol?.name);
   const [isEditing, setIsEditing] = useState(false);
   const [isActionMenu, setIsActionMenu] = useState(false);
+  const [isDeleteModel, setIsDeleteModel] = useState(false);
   function handleEditMenu(status: boolean) {
     setIsEditing(status);
   }
   function handleActionMenu(status: boolean) {
     setIsActionMenu(status);
+  }
+  function handleDeleteModel(status: boolean) {
+    setIsDeleteModel(status);
   }
   if (!currentSubTask || !currentBoard || !currentTask) {
     return null;
@@ -44,6 +51,32 @@ function Subtask({
   function handleActivecol(name: string) {
     setActiveCol(name);
   }
+  async function handleDeleteTask() {
+    if (!currentTask?.id) {
+      return;
+    }
+    const result = await deleteTask(currentTask.id);
+  }
+  async function handleUpdateStatus(id: number, status: boolean) {
+    const result = await updateSubtaskStatus(id, status);
+  }
+  async function handleUpdateCol(taskId: number, colId: number) {
+    console.log(taskId);
+    console.log(colId);
+
+    const result = await updateTaskCol(taskId, colId);
+  }
+  const menuItems: MenuProps[] = [
+    {
+      label: "Edit Task",
+      onClick: () => setIsEditing(true),
+    },
+    {
+      label: "Delete Task",
+      variant: "danger",
+      onClick: () => setIsDeleteModel(true),
+    },
+  ];
 
   return (
     <div>
@@ -71,32 +104,47 @@ function Subtask({
                 key={task.subTaskId}
                 className="bg-page flex flex-row-reverse items-center justify-end gap-4 rounded-lg p-4 text-sm font-bold"
               >
-                {/* <label htmlFor="">{task.subTaskTitle}</label>
+                <label htmlFor={`subTask-${task.subTaskId}`}>
+                  {task.subTaskTitle}
+                </label>
                 <input
+                  name="subtask"
                   id={`subTask-${task.subTaskId}`}
-                  checked={task.status}
+                  defaultChecked={task.status}
                   type="checkbox"
-                /> */}
+                  onChange={(e) =>
+                    handleUpdateStatus(task.subTaskId, e.currentTarget.checked)
+                  }
+                />
               </li>
             ))}
           </ul>
           <div className="space-y-2">
             <p className="text-text-muted text-sm font-bold">Current Status</p>
-            <select
-              name=""
-              id=""
+            <Select
+              name="currentStatus"
+              id="currentStatus"
               value={activeCol}
-              onChange={(e) => handleActivecol(e.target.value)}
+              onChange={(e) => {
+                handleActivecol(e.target.value);
+                const selectedName = e.currentTarget.value;
+                const selectedColumn = currentBoard.columns.find(
+                  (col) => col.name === selectedName,
+                );
+                if (selectedColumn) {
+                  handleUpdateCol(currentTask.id, selectedColumn.id);
+                }
+              }}
             >
               {currentBoard.columns.map((col) => (
                 <option key={col.id} value={col.name}>
                   {col.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           {isActionMenu && (
-            <ActionMenu onEdit={handleEditMenu} onAction={handleActionMenu} />
+            <ActionsMenu onClose={handleActionMenu} menu={menuItems} />
           )}
         </div>
       </Dialog>
@@ -108,6 +156,16 @@ function Subtask({
           currentBoard={currentBoard}
           currentTask={currentTask}
           currentSubTask={currentSubTask}
+        />
+      )}
+      {isDeleteModel && (
+        <DeleteModel
+          text="task"
+          text2="task and its subtasks? This action cannot be reversed."
+          current={currentTask.title}
+          isOpen={isDeleteModel}
+          onOpen={handleDeleteModel}
+          onDelete={handleDeleteTask}
         />
       )}
     </div>
