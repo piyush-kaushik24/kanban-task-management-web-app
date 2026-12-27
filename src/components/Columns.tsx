@@ -1,13 +1,13 @@
-"use client";
-
 import { Board, Column, SubTask, Task } from "@/types/types";
 import { useState } from "react";
 import Subtask from "./Subtask";
+import NewColumn from "./NewColumns";
 type AddNewColumnProps = {
   board: Board[];
   boardSelected: number | null;
+  onOpen: (status: boolean) => void;
 };
-function Columns({ board, boardSelected }: AddNewColumnProps) {
+function Columns({ board, boardSelected, onOpen }: AddNewColumnProps) {
   const [currentSubTask, setCurrentSubTask] = useState<SubTask[] | null>();
   const [currentCol, setCurrentCol] = useState<Column | null>(null);
   const [currentTask, setCurrentTask] = useState<Task | null>(null);
@@ -32,34 +32,36 @@ function Columns({ board, boardSelected }: AddNewColumnProps) {
     }
     setIsOpen(true);
   }
-  const columnColors = ["#49c4e5", "#a8a4fe", "#d54044"];
+  const columnColors = ["#49c4e5", "#8471f2", "#67e2ae"];
 
   return (
-    <main className="min-h-screen overflow-auto px-4 py-6">
+    <main className="flex min-h-0 flex-1 overflow-auto px-4 py-6">
       <ul className="flex gap-6">
         {board
           .filter(({ id }) => id === boardSelected)
           .flatMap(({ columns }) =>
             columns.map((col, index) => (
               <li key={col.id} className="min-w-70">
-                <p className="text-title-sm text-text-muted flex items-center gap-2 uppercase">
+                <div className="text-title-sm text-text-muted flex items-center gap-2 uppercase">
                   <span
                     className="h-4 w-4 rounded-full"
                     style={{
                       backgroundColor: columnColors[index % columns.length],
                     }}
                   ></span>
-                  <span> {col.name}</span>
+                  <h2> {col.name}</h2>
                   <span>({col.task.length})</span>
-                </p>
+                </div>
                 {col.task.map((task) => (
                   <button
                     key={task.id}
                     onClick={() => handleTaskClick(col.id, task.id)}
-                    className="bg-card shadow-card mt-5 flex w-full flex-col gap-2 rounded-xl px-4 py-6 text-left"
+                    className="bg-card shadow-card group mt-5 flex w-full max-w-70 flex-col gap-2 rounded-xl px-4 py-6 text-left"
                   >
-                    <span className="text-title-md">{task.title}</span>
-                    <span className="text-body text-text-muted flex gap-1">
+                    <span className="text-title-md group-hover:text-brand transition-all duration-300">
+                      {task.title}
+                    </span>
+                    <span className="text-body text-text-muted flex gap-1 font-bold">
                       <span>
                         {task.subTask.filter((task) => task.status).length}
                         {""} of
@@ -75,19 +77,20 @@ function Columns({ board, boardSelected }: AddNewColumnProps) {
             )),
           )}
       </ul>
-      {isOpen && (
-        <Subtask
-          key={currentTask?.id}
-          currentSubTask={currentSubTask}
-          currentBoard={currentBoard}
-          currentTask={currentTask}
-          currentCol={currentCol}
-          onOpen={handleOpen}
-          isOpen={isOpen}
-          board={board}
-          boardSelected={boardSelected}
-        />
-      )}
+
+      <Subtask
+        key={currentTask?.id}
+        currentSubTask={currentSubTask}
+        currentBoard={currentBoard}
+        currentTask={currentTask}
+        currentCol={currentCol}
+        onOpen={handleOpen}
+        isOpen={isOpen}
+        board={board}
+        boardSelected={boardSelected}
+      />
+
+      <NewColumn onOpen={onOpen} />
     </main>
   );
 }

@@ -1,4 +1,4 @@
-"use client";
+import Loader from "../Loader";
 import Button from "./button";
 import { useFormStatus } from "react-dom";
 
@@ -11,13 +11,16 @@ type FormSubmitProps = {
 function FormSubmit({ text, children, className = "" }: FormSubmitProps) {
   const { pending } = useFormStatus();
   return (
-    <Button
-      disabled={pending}
-      type="submit"
-      className={`${pending ? "cursor-not-allowed opacity-80" : ""} bg-brand w-full rounded-full py-2 font-medium text-white ${className}`}
-    >
-      {pending ? text : children}
-    </Button>
+    <>
+      {pending && <Loader />}
+      <Button
+        disabled={pending}
+        type="submit"
+        className={`${pending ? "cursor-not-allowed opacity-80" : ""} bg-brand w-full rounded-full py-2 font-medium text-white ${className}`}
+      >
+        {pending ? text : children}
+      </Button>
+    </>
   );
 }
 

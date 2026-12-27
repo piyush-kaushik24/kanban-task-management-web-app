@@ -1,13 +1,15 @@
-import { ReactNode, useEffect, useRef } from "react";
+import { ReactNode, useEffect, useId, useRef } from "react";
 
 type DialogProps = {
   children: ReactNode;
   onOpen: (status: boolean) => void;
   isOpen: boolean;
+  title?: string;
 };
 
-function Dialog({ children, onOpen, isOpen }: DialogProps) {
+function Dialog({ children, onOpen, isOpen, title }: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const titleId = useId();
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
@@ -19,6 +21,7 @@ function Dialog({ children, onOpen, isOpen }: DialogProps) {
   }, [isOpen]);
   return (
     <dialog
+      aria-labelledby={title ? titleId : undefined}
       ref={dialogRef}
       onClose={() => onOpen(false)}
       onClick={(e) => {
@@ -26,9 +29,17 @@ function Dialog({ children, onOpen, isOpen }: DialogProps) {
           onOpen(false);
         }
       }}
-      className="fixed top-1/2 left-1/2 w-[90%] -translate-x-1/2 -translate-y-1/2 rounded-xl"
+      className="fixed top-1/2 left-1/2 w-[90%] -translate-x-1/2 -translate-y-1/2 rounded-xl backdrop:bg-black/50 md:max-w-lg"
     >
-      {children}
+      <div className="bg-card space-y-6 p-6">
+        {title && (
+          <h2 id={titleId} className="text-title-lg text-text-main">
+            {title}
+          </h2>
+        )}
+
+        {children}
+      </div>
     </dialog>
   );
 }

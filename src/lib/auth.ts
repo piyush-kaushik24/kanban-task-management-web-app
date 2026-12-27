@@ -6,6 +6,15 @@ import { cookies } from "next/headers";
 import { AuthUser } from "@/types/types";
 import { redirect } from "next/navigation";
 
+function handleActionError(error: unknown, action: string) {
+  console.error(`${action} failed:`, error);
+  return {
+    error: {
+      form: "Something went wrong. Please try again",
+    },
+  };
+}
+
 export async function signup(formdata: FormData) {
   const rawName = formdata.get("name");
   const rawEmail = formdata.get("email");
@@ -13,7 +22,8 @@ export async function signup(formdata: FormData) {
   const rawConfirmPassword = formdata.get("confirmPassword");
 
   const name = typeof rawName === "string" ? rawName.trim() : "";
-  const email = typeof rawEmail === "string" ? rawEmail.trim() : "";
+  const email =
+    typeof rawEmail === "string" ? rawEmail.trim().toLowerCase() : "";
   const password = typeof rawPassword === "string" ? rawPassword.trim() : "";
   const confirmPassword =
     typeof rawConfirmPassword === "string" ? rawConfirmPassword.trim() : "";
@@ -38,41 +48,52 @@ export async function signup(formdata: FormData) {
       },
     };
   }
-
-  const existingEmail = await sql`
-  SELECT id FROM users_kanban
-  WHERE email = ${email}`;
-
-  if (existingEmail.length > 0) {
+  if (password.length < 8) {
     return {
       error: {
-        email: "Email already registered",
+        password: "Password must be at least 8 characters",
       },
     };
   }
+  try {
+    const existingEmail = await sql`
+  SELECT id FROM users_kanban
+  WHERE email = ${email}`;
 
-  const passwordHash = await bcrypt.hash(password, 10);
+    if (existingEmail.length > 0) {
+      return {
+        error: {
+          email: "Email already registered",
+        },
+      };
+    }
 
-  const [newUser] = await sql`
+    const passwordHash = await bcrypt.hash(password, 10);
+
+    const [newUser] = await sql`
   INSERT INTO users_kanban (username , email , password_hash)
   VALUES (${name} , ${email} , ${passwordHash}) 
   RETURNING id`;
 
-  const sessionId = crypto.randomUUID();
-  const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+    const sessionId = crypto.randomUUID();
+    const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
 
-  await sql`
+    await sql`
    INSERT INTO sessions_kanban (id,user_id, expires_at)
    VALUES (${sessionId}, ${newUser.id} , ${expiresAt})`;
 
-  const cookieStore = await cookies();
-  cookieStore.set("session_id", sessionId, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    expires: expiresAt,
-    path: "/",
-  });
+    const cookieStore = await cookies();
+    cookieStore.set("session_id", sessionId, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      expires: expiresAt,
+      path: "/",
+    });
+  } catch (error) {
+    return handleActionError(error, "signup");
+  }
+
   redirect("/dashboard");
 }
 
@@ -80,7 +101,8 @@ export async function login(formdata: FormData) {
   const rawEmail = formdata.get("email");
   const rawPassword = formdata.get("password");
 
-  const email = typeof rawEmail === "string" ? rawEmail.trim() : "";
+  const email =
+    typeof rawEmail === "string" ? rawEmail.trim().toLowerCase() : "";
   const password = typeof rawPassword === "string" ? rawPassword.trim() : "";
 
   if (!email || !password) {
@@ -92,43 +114,48 @@ export async function login(formdata: FormData) {
     };
   }
 
-  const [accountExists] = await sql`
+  try {
+    const [accountExists] = await sql`
    SELECT id, email , password_hash FROM users_kanban
   WHERE email = ${email}`;
 
-  if (!accountExists) {
-    return {
-      error: {
-        email: "Invalid details",
-        password: "Invalid details",
-      },
-    };
-  }
-  const isMatch = await bcrypt.compare(password, accountExists.password_hash);
-  if (!isMatch) {
-    return {
-      error: {
-        email: "Invalid details",
-        password: "Invalid details",
-      },
-    };
-  }
+    if (!accountExists) {
+      return {
+        error: {
+          email: "Invalid details",
+          password: "Invalid details",
+        },
+      };
+    }
+    const isMatch = await bcrypt.compare(password, accountExists.password_hash);
+    if (!isMatch) {
+      return {
+        error: {
+          email: "Invalid details",
+          password: "Invalid details",
+        },
+      };
+    }
 
-  const sessionId = crypto.randomUUID();
-  const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+    const sessionId = crypto.randomUUID();
+    const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
 
-  await sql`
+    await sql`
   INSERT INTO sessions_kanban (id,user_id,expires_at)
   VALUES (${sessionId},${accountExists.id},${expiresAt})`;
 
-  const cookieStore = await cookies();
-  cookieStore.set("session_id", sessionId, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    expires: expiresAt,
-    path: "/",
-  });
+    const cookieStore = await cookies();
+    cookieStore.set("session_id", sessionId, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      expires: expiresAt,
+      path: "/",
+    });
+  } catch (error) {
+    return handleActionError(error, "login");
+  }
+
   redirect("/dashboard");
 }
 
@@ -140,17 +167,22 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
     return null;
   }
 
-  const [row] = await sql`
+  try {
+    const [row] = await sql`
   SELECT u.id, u.username,s.expires_at
   FROM users_kanban u
   JOIN sessions_kanban s ON s.user_id = u.id
   WHERE s.id = ${sessionId}
-  AND expires_at > NOW() `;
+  AND s.expires_at > NOW() `;
 
-  if (!row) {
+    if (!row) {
+      return null;
+    }
+    return row as AuthUser;
+  } catch (error) {
+    console.error("getCurrentUser failed:", error);
     return null;
   }
-  return row as AuthUser;
 }
 
 export async function logOut() {
@@ -158,9 +190,13 @@ export async function logOut() {
   const sessionId = cookieStore.get("session_id")?.value;
 
   if (sessionId) {
-    await sql`DELETE from sessions_kanban  WHERE id = ${sessionId} `;
-
+    try {
+      await sql`DELETE FROM sessions_kanban WHERE id = ${sessionId}`;
+    } catch (error) {
+      console.error("logOut failed:", error);
+    }
     cookieStore.delete("session_id");
   }
+
   redirect("/login");
 }

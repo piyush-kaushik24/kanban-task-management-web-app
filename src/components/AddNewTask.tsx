@@ -1,25 +1,21 @@
-"use client";
-
 import Button from "@/components/buttons/button";
 import FormSubmit from "@/components/buttons/FormSubmit";
 import Input from "@/components/Input";
-import { useState } from "react";
-import IconSvg from "./IconSvg";
-import { ICON } from "@/constants/Icons";
+import { useReducer, useState } from "react";
+import IconSvg, { ICON } from "@/components/Icons";
 import { Board } from "@/types/types";
 import StatusMenu from "./StatusMenu";
 import { addTask } from "@/lib/actions";
 import Dialog from "./Dialog";
+import Label from "./Label";
+import { subtasksReducer } from "@/reducers/subtasksReducer";
+import AlertModel from "./AlertModel";
 
-type Task = {
-  id: string;
-  name: string;
-  title: string;
-};
-type TaskError = {
+export type TaskError = {
   title: string;
   description: string;
   subtask: string[];
+  form?: string;
 };
 type AddNewTaskProps = {
   board: Board[];
@@ -28,8 +24,25 @@ type AddNewTaskProps = {
   isOpen: boolean;
 };
 function AddNewTask({ board, boardSelected, isOpen, onOpen }: AddNewTaskProps) {
-  const [task, setTask] = useState<Task[] | []>([]);
-  const [error, setError] = useState<TaskError | null>(null);
+  const initailvalue = [
+    {
+      id: crypto.randomUUID(),
+      name: "subtask",
+      title: "",
+      placeholder: "e.g. Make coffee",
+    },
+    {
+      id: crypto.randomUUID(),
+      name: "subtask",
+      title: "",
+      placeholder: "e.g. Drink coffee & smile",
+    },
+  ];
+
+  const [{ subtask, error }, dispatch] = useReducer(subtasksReducer, {
+    subtask: initailvalue,
+    error: null,
+  });
 
   const [taskForm, setTaskForm] = useState({
     title: "",
@@ -41,37 +54,55 @@ function AddNewTask({ board, boardSelected, isOpen, onOpen }: AddNewTaskProps) {
     title: "",
   };
   function handleSubtask() {
-    setTask([...task, newTask]);
+    dispatch({
+      type: "add_subtask",
+      value: newTask,
+    });
   }
   async function handleSubmitTask(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     const formdata = new FormData(e.currentTarget);
-    setError(null);
+    dispatch({
+      type: "set_errors",
+      error: null,
+    });
     const result = await addTask(formdata);
     if (result?.error) {
-      setError(result.error);
+      dispatch({
+        type: "set_errors",
+        error: result.error,
+      });
+    } else {
+      setTaskForm({
+        title: "",
+        description: "",
+      });
+      dispatch({
+        type: "clear_subtasks",
+        value: initailvalue,
+      });
+      onOpen(false);
     }
   }
   function handleSubtaskValue(value: string, index: number) {
-    setTask((prev) =>
-      prev.map((task, i) => (i === index ? { ...task, title: value } : task)),
-    );
+    dispatch({
+      type: "edit_subtask",
+      value: value,
+      index: index,
+    });
   }
   function handleDeleteSubtask(id: string, index: number) {
-    if (error?.subtask) {
-      setError({
-        ...error,
-        subtask: error?.subtask.filter((_, i) => i !== index),
-      });
-    }
-
-    setTask((prev) => prev.filter((task) => task.id !== id));
+    dispatch({
+      type: "delete_subtask",
+      id: id,
+      index: index,
+    });
   }
 
   return (
-    <Dialog onOpen={onOpen} isOpen={isOpen}>
-      <div className="p-6">
-        <h2>Add New Task</h2>
+    <div>
+      {error?.form && <AlertModel key={error.form} message={error.form} />}
+      <Dialog onOpen={onOpen} isOpen={isOpen} title="Add New Task ">
         <form onSubmit={handleSubmitTask} className="flex flex-col gap-6">
           <Input
             value={taskForm.title}
@@ -83,14 +114,15 @@ function AddNewTask({ board, boardSelected, isOpen, onOpen }: AddNewTaskProps) {
             onChange={(e) => {
               setTaskForm({ ...taskForm, title: e.target.value });
               if (error) {
-                setError({ ...error, title: "" });
+                dispatch({
+                  type: "clear_field_error",
+                  field: "title",
+                });
               }
             }}
           />
           <div>
-            <label htmlFor="description" className="text-sm">
-              Description
-            </label>
+            <Label htmlFor="description"> Description</Label>
             <textarea
               value={taskForm.description}
               name="task-description"
@@ -100,39 +132,37 @@ function AddNewTask({ board, boardSelected, isOpen, onOpen }: AddNewTaskProps) {
               onChange={(e) => {
                 setTaskForm({ ...taskForm, description: e.target.value });
                 if (error) {
-                  setError({ ...error, description: "" });
+                  dispatch({
+                    type: "clear_field_error",
+                    field: "description",
+                  });
                 }
               }}
             ></textarea>
+            {error?.description && (
+              <p className="text-caption text-danger">{error.description}</p>
+            )}
           </div>
-          {error?.description && (
-            <p className="text-caption text-danger mt-1">{error.description}</p>
-          )}
+
           <div>
-            <p className="text-sm">Subtasks</p>
+            <p className="text-text-muted text-sm font-bold">Subtasks</p>
             <ul>
-              {task.map((task, index) => (
+              {subtask.map((task, index) => (
                 <li key={task.id} className="mb-3 flex items-center gap-4">
                   <Input
                     id={`subtask-${task.id}`}
                     name={task.name}
                     value={task.title}
                     errorMessage={error?.subtask?.[index]}
-                    placeholder="e.g. Make coffee"
+                    aria-label={`Subtask ${index + 1}`}
+                    placeholder={task.placeholder}
                     onChange={(e) => {
                       handleSubtaskValue(e.target.value, index);
-                      if (error?.subtask) {
-                        setError({
-                          ...error,
-                          subtask: error.subtask.map((err, i) =>
-                            i === index ? "" : err,
-                          ),
-                        });
-                      }
                     }}
                   />
                   <Button
                     type="button"
+                    aria-label={`Remove Subtask${index + 1}`}
                     onClick={() => handleDeleteSubtask(task.id, index)}
                   >
                     <IconSvg icon={ICON.cross} className="h-4.5" />
@@ -154,10 +184,12 @@ function AddNewTask({ board, boardSelected, isOpen, onOpen }: AddNewTaskProps) {
             boardSelected={boardSelected}
           />
 
-          <FormSubmit className="w-full py-2">Create Task</FormSubmit>
+          <FormSubmit text="Creating task..." className="w-full py-2">
+            {error?.form ? "Try again" : "Create Task"}
+          </FormSubmit>
         </form>
-      </div>
-    </Dialog>
+      </Dialog>
+    </div>
   );
 }
 

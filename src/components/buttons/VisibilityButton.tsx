@@ -1,17 +1,19 @@
 import React from "react";
+import IconSvg, { SvgComponent } from "@/components/Icons";
 import Button from "./button";
-import IconSvg from "../IconSvg";
 type SidebarButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
-  icon: string;
+  icon: SvgComponent;
+  text?: string;
 };
 
-function VisibilityButton({ icon, ...props }: SidebarButtonProps) {
+function VisibilityButton({ text, icon, ...props }: SidebarButtonProps) {
   return (
     <Button
       {...props}
-      className="absolute top-1/2 right-0 -translate-x-1/2 translate-y-1/2"
+      className="absolute top-1/2 right-0 -translate-x-full translate-y-1/2"
     >
-      <IconSvg icon={icon} className="h-4 w-4 object-contain" />
+      <IconSvg icon={icon} className="h-4 object-contain" />
+      {text ? <span>{text}</span> : null}
     </Button>
   );
 }

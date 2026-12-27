@@ -1,4 +1,3 @@
-"use client";
 import { useEffect, useRef } from "react";
 import Button from "./buttons/button";
 import { MenuProps } from "@/types/types";
@@ -6,9 +5,10 @@ import { MenuProps } from "@/types/types";
 type ActionMenuProps = {
   onClose: (status: boolean) => void;
   menu: MenuProps[];
+  className: string;
 };
 
-function ActionsMenu({ onClose, menu }: ActionMenuProps) {
+function ActionsMenu({ onClose, menu, className }: ActionMenuProps) {
   const actionRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
     function handleClick(e: MouseEvent) {
@@ -27,7 +27,7 @@ function ActionsMenu({ onClose, menu }: ActionMenuProps) {
   return (
     <nav
       ref={actionRef}
-      className="bg-card shadow-dropdown text-text-muted absolute top-0 right-10 w-1/2 rounded-lg p-4"
+      className={`${className} bg-card shadow-dropdown text-text-muted w-40 rounded-lg p-4 dark:bg-black`}
     >
       <ul className="space-y-4">
         {menu.map((action) => (

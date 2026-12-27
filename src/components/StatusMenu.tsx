@@ -1,4 +1,3 @@
-"use client";
 import { Board } from "@/types/types";
 import { useState } from "react";
 import Select from "./Select";
@@ -19,7 +18,7 @@ function StatusMenu({ board, boardSelected }: StatusMenuProps) {
 
   return (
     <div>
-      <label htmlFor="task-status"></label>
+      <label htmlFor="task-status">Current Status.</label>
       <Select
         name="status"
         id="task-status"

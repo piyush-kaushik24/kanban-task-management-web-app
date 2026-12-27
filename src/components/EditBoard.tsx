@@ -1,13 +1,12 @@
-"use client";
 import { useState } from "react";
 import Dialog from "./Dialog";
 import Input from "./Input";
 import Button from "./buttons/button";
 import FormSubmit from "./buttons/FormSubmit";
-import IconSvg from "./IconSvg";
-import { ICON } from "@/constants/Icons";
+import IconSvg, { ICON } from "@/components/Icons";
 import { Board, FormError } from "@/types/types";
 import { editBoard } from "@/lib/actions";
+import AlertModel from "./AlertModel";
 type EditBoardProps = {
   onOpen: (status: boolean) => void;
   isOpen: boolean;
@@ -26,7 +25,7 @@ function EditBoard({ onOpen, isOpen, currentBoard }: EditBoardProps) {
 
     if (result?.error) {
       setError(result.error);
-    } 
+    }
   }
 
   function handleAddColumn() {
@@ -53,10 +52,10 @@ function EditBoard({ onOpen, isOpen, currentBoard }: EditBoardProps) {
   }
 
   return (
-    <Dialog onOpen={onOpen} isOpen={isOpen}>
-      <div className="flex flex-col gap-6 p-6">
-        <p>Edit Board</p>
-        <form action={handleEditBoard}>
+    <div>
+      {error?.form && <AlertModel key={error.form} message={error.form} />}
+      <Dialog onOpen={onOpen} isOpen={isOpen} title="Edit Board">
+        <form action={handleEditBoard} onSubmit={() => setError(null)}>
           <Input
             type="text"
             id="add-new-board"
@@ -73,7 +72,9 @@ function EditBoard({ onOpen, isOpen, currentBoard }: EditBoardProps) {
           <input type="hidden" name="boardId" value={currentBoard.id} />
 
           <ul className="mt-6 flex flex-col gap-3">
-            <p className="-mb-2 text-sm">Board Columns</p>
+            <p className="text-text-muted -mb-2 text-sm font-bold">
+              Board Columns
+            </p>
             {column.map((col, index) => (
               <li key={col.id} className="flex items-center gap-4">
                 <Input
@@ -82,6 +83,7 @@ function EditBoard({ onOpen, isOpen, currentBoard }: EditBoardProps) {
                   value={col.name}
                   id={`new-column-${col.id}`}
                   placeholder="Enter your Column name here"
+                  aria-label={`Column ${index + 1}`}
                   errorMessage={error?.column?.[index]}
                   onChange={(e) => {
                     handleColumnChange(col.id, e.target.value);
@@ -102,6 +104,7 @@ function EditBoard({ onOpen, isOpen, currentBoard }: EditBoardProps) {
                 />
                 <Button
                   type="button"
+                  aria-label={`Remove Column${index + 1}`}
                   onClick={() => handleDeleteColumn(col.id, index)}
                 >
                   <IconSvg icon={ICON.cross} />
@@ -117,10 +120,12 @@ function EditBoard({ onOpen, isOpen, currentBoard }: EditBoardProps) {
           >
             <span>+ Add New Column</span>
           </Button>
-          <FormSubmit className="w-full py-3">Save Changes</FormSubmit>
+          <FormSubmit text="Saving..." className="w-full py-3">
+            {error?.form ? "Try again" : "Save Changes"}
+          </FormSubmit>
         </form>
-      </div>
-    </Dialog>
+      </Dialog>
+    </div>
   );
 }
 

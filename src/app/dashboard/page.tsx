@@ -2,9 +2,14 @@ import BoardContainer from "@/components/BoardContainer";
 import { getCurrentUser } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { Board, BoardRow, Column, Task } from "@/types/types";
+import { redirect } from "next/navigation";
 
 async function Dashboard() {
   const user = await getCurrentUser();
+  if (!user) {
+    redirect("/login");
+  }
+
   const rows = (await sql` SELECT 
     b.id AS "boardId",
     b.board_name AS "boardName",

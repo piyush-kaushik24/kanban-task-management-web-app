@@ -1,14 +1,12 @@
-"use client";
-
 import Button from "@/components/buttons/button";
-import IconSvg from "@/components/IconSvg";
+import IconSvg, { ICON } from "@/components/Icons";
 import Input from "@/components/Input";
-import { ICON } from "@/constants/Icons";
-import { addNewBoard } from "@/lib/actions";
 import { useState } from "react";
 import FormSubmit from "./buttons/FormSubmit";
 import { FormError } from "@/types/types";
 import Dialog from "./Dialog";
+import { addNewBoard } from "@/lib/actions";
+import AlertModel from "./AlertModel";
 
 type NewColumn = {
   id: string;
@@ -20,7 +18,19 @@ type AddNewBoardProps = {
   isOpen: boolean;
 };
 function AddNewBoard({ onBoardOpen, isOpen }: AddNewBoardProps) {
-  const [column, setColumn] = useState<NewColumn[] | []>([]);
+  const initailvalue = [
+    {
+      id: crypto.randomUUID(),
+      name: "newcolumn",
+      title: "Todo",
+    },
+    {
+      id: crypto.randomUUID(),
+      name: "newcolumn",
+      title: "Doing",
+    },
+  ];
+  const [column, setColumn] = useState<NewColumn[]>(initailvalue);
 
   const [error, setError] = useState<FormError | null>(null);
 
@@ -28,17 +38,16 @@ function AddNewBoard({ onBoardOpen, isOpen }: AddNewBoardProps) {
     board: "",
   });
   async function handleAddBoard(formdata: FormData) {
-    setError(null);
     const result = await addNewBoard(formdata);
 
     if (result?.error) {
       setError(result.error);
     } else {
       setForm({ board: "" });
-      setColumn([]);
+      setColumn(initailvalue);
+      onBoardOpen(false);
     }
   }
-
   function handleAddColumn() {
     const newColumn = {
       id: crypto.randomUUID(),
@@ -63,10 +72,10 @@ function AddNewBoard({ onBoardOpen, isOpen }: AddNewBoardProps) {
   }
 
   return (
-    <Dialog onOpen={onBoardOpen} isOpen={isOpen}>
-      <div className="flex flex-col gap-6 p-6">
-        <p>Add New Board</p>
-        <form action={handleAddBoard}>
+    <div>
+      {error?.form && <AlertModel key={error.form} message={error.form} />}
+      <Dialog onOpen={onBoardOpen} isOpen={isOpen} title="Add New Board">
+        <form action={handleAddBoard} onSubmit={() => setError(null)}>
           <Input
             type="text"
             id="add-new-board"
@@ -82,7 +91,7 @@ function AddNewBoard({ onBoardOpen, isOpen }: AddNewBoardProps) {
           />
 
           <ul className="mt-6 flex flex-col gap-3">
-            <p className="-mb-2 text-sm">Board Columns</p>
+            <p className="text-text-muted text-sm font-bold">Board Columns</p>
             {column.map((col, index) => (
               <li key={col.id} className="flex items-center gap-4">
                 <Input
@@ -91,6 +100,7 @@ function AddNewBoard({ onBoardOpen, isOpen }: AddNewBoardProps) {
                   value={col.title}
                   id={`new-column-${col.id}`}
                   placeholder="Enter your Column name here"
+                  aria-label={`Column ${index + 1}`}
                   errorMessage={error?.column?.[index]}
                   onChange={(e) => {
                     handleColumnChange(col.id, e.target.value);
@@ -106,6 +116,7 @@ function AddNewBoard({ onBoardOpen, isOpen }: AddNewBoardProps) {
                 />
                 <Button
                   type="button"
+                  aria-label={`Remove Column${index + 1}`}
                   onClick={() => handleDeleteColumn(col.id, index)}
                 >
                   <IconSvg icon={ICON.cross} />
@@ -121,10 +132,12 @@ function AddNewBoard({ onBoardOpen, isOpen }: AddNewBoardProps) {
           >
             <span>+ Add New Column</span>
           </Button>
-          <FormSubmit className="w-full py-3">Create New Board</FormSubmit>
+          <FormSubmit text="Creating..." className="w-full py-3">
+            {error?.form ? "Try again" : "Create New Board"}
+          </FormSubmit>
         </form>
-      </div>
-    </Dialog>
+      </Dialog>
+    </div>
   );
 }
 

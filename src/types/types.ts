@@ -42,6 +42,7 @@ export type FormError = {
   confirmPassword?: string;
   board?: string;
   column?: string[];
+  form?: string;
 };
 
 export type AuthUser = {
@@ -54,4 +55,3 @@ export type MenuProps = {
   variant?: "default" | "danger";
   onClick: () => void | Promise<void>;
 };
-export type ThemePreference = "system" | "light" | "dark";

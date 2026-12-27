@@ -1,7 +1,6 @@
 import AddNewBoard from "../AddNewBoard";
+import IconSvg, { ICON } from "../Icons";
 import Button from "./button";
-import IconSvg from "../IconSvg";
-import { ICON } from "@/constants/Icons";
 
 function AddNewColumns() {
   return (

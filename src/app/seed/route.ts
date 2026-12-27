@@ -54,16 +54,16 @@ async function createTables() {
     column_id INTEGER REFERENCES columns_kanban(id) ON DELETE CASCADE NOT NULL,
     title TEXT NOT NULL,
     description TEXT NOT NULL,
-    position INTEGER NOT NULL,
-    UNIQUE (column_id, title)
+    position INTEGER NOT NULL
+
   )`;
   await sql`CREATE TABLE IF NOT EXISTS subtasks_kanban(
     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     user_id INTEGER REFERENCES users_kanban(id) ON DELETE CASCADE NOT NULL,
     task_id INTEGER REFERENCES tasks_kanban(id) ON DELETE CASCADE NOT NULL,
     title TEXT NOT NULL,
-    is_completed BOOLEAN DEFAULT FALSE NOT NULL,
-    UNIQUE (task_id, title)
+    is_completed BOOLEAN DEFAULT FALSE NOT NULL
+
   )`;
 }
 
@@ -93,21 +93,19 @@ async function seedBoardsForUser(userId: number) {
 
       for (const [taskIndex, task] of column.tasks.entries()) {
         const [insertedTask] = await sql`
-          INSERT INTO tasks_kanban (user_id, column_id, title, description, position)
-          VALUES (${userId}, ${insertedColumn.id}, ${task.title}, ${task.description}, ${taskIndex})
-          ON CONFLICT (column_id, title)
-          DO UPDATE SET
-            description = EXCLUDED.description,
-            position = EXCLUDED.position
-          RETURNING id
+  INSERT INTO tasks_kanban
+    (user_id, column_id, title, description, position)
+  VALUES
+    (${userId}, ${insertedColumn.id}, ${task.title}, ${task.description}, ${taskIndex})
+  RETURNING id
         `;
 
         for (const subtask of task.subtasks) {
           await sql`
-            INSERT INTO subtasks_kanban (user_id, task_id, title, is_completed)
-            VALUES (${userId}, ${insertedTask.id}, ${subtask.title}, ${subtask.isCompleted})
-            ON CONFLICT (task_id, title)
-            DO UPDATE SET is_completed = EXCLUDED.is_completed
+    INSERT INTO subtasks_kanban
+      (user_id, task_id, title, is_completed)
+    VALUES
+      (${userId}, ${insertedTask.id}, ${subtask.title}, ${subtask.isCompleted})
           `;
         }
       }
