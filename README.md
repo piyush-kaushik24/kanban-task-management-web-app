@@ -40,8 +40,8 @@ Users should be able to:
 
 ### Links
 
-- Solution URL: [GitHub](https://github.com/piyush-kaushik24/YOUR-REPOSITORY-NAME)
-- Live Site URL: [View Live Project](https://YOUR-LIVE-SITE-URL.vercel.app)
+- Solution URL: [GitHub](https://github.com/piyush-kaushik24/kanban-task-management-web-app)
+- Live Site URL: [View Live Project](https://kanban-task-management-web-app-tjmv-kmiwm3b2i-piyush-629a.vercel.app/login)
 
 ## My process
 
