@@ -1,22 +1,35 @@
 "use client";
-import Header from "./Header";
-import { Board } from "@/types/types";
-import { useOptimistic, useState } from "react";
+import Header from "../layout/Header";
+import { AuthUser, Board } from "@/types/types";
+import { useState } from "react";
 import Columns from "./Columns";
 import AddNewBoard from "./AddNewBoard";
-import SideBar from "./SideBar";
-import Button from "./buttons/button";
-import IconSvg, { ICON } from "@/components/Icons";
+import SideBar from "../layout/SideBar";
+import Button from "../buttons/button";
+import IconSvg, { ICON } from "@/components/ui/Icons";
 import { ThemeContext } from "@/context/ThemeContext";
+import CreateNewBoard from "../buttons/CreateNewBoard";
+import { useLocalStorage } from "@/hook/useLocalStorage";
 type BoardContainerProps = {
   boards: Board[];
+  user: AuthUser;
+  initialTheme: boolean;
 };
-function BoardContainer({ boards }: BoardContainerProps) {
-  const [boardSelected, setBoardSelected] = useState(boards[0].id);
+function BoardContainer({ boards, user, initialTheme }: BoardContainerProps) {
+  // const [boardSelected, setBoardSelected] = useState<number | null>(
+  //   boards[0]?.id ?? null,
+  // );
+  const [boardSelected, setBoardSelected] = useLocalStorage(
+    "board",
+    boards[0]?.id ?? null,
+  );
+
+  const activeBoardId = boards.some((b) => b.id === boardSelected)
+    ? boardSelected
+    : (boards[0]?.id ?? null);
   const [isBoardMenuOpen, setIsBoardMenuOpen] = useState(false);
   const [isEditingBoard, setIsEditingBoard] = useState(false);
-  // const [theme, setTheme] = useLocalStorage("theme", false);
-  const [theme, setTheme] = useState(false);
+  const [theme, setTheme] = useState(initialTheme);
   const [isSidebarVisible, setIsSidebarVisible] = useState(true);
   function handleBoard(id: number) {
     setBoardSelected(id);
@@ -29,7 +42,11 @@ function BoardContainer({ boards }: BoardContainerProps) {
   }
 
   function toggleTheme() {
-    setTheme((prev) => !prev);
+    setTheme((prev) => {
+      const next = !prev;
+      document.cookie = `theme=${next ? "dark" : "light"}; path=/; max-age=31536000; SameSite=Lax`;
+      return next;
+    });
   }
 
   return (
@@ -39,29 +56,34 @@ function BoardContainer({ boards }: BoardContainerProps) {
       >
         <SideBar
           board={boards}
-          selectedBoard={boardSelected}
+          selectedBoard={activeBoardId}
           onBoardSelect={handleBoard}
           onAddBoard={handleAddBoardMenu}
           isVisible={isSidebarVisible}
           onVisible={() => setIsSidebarVisible(!isSidebarVisible)}
+          user={user}
         />
 
         <div className="flex min-h-0 min-w-0 flex-col">
           <Header
             board={boards}
-            boardSelected={boardSelected}
+            boardSelected={activeBoardId}
             onBoardSelect={handleBoard}
             onAddBoard={handleAddBoardMenu}
             isOpen={isEditingBoard}
             onOpen={handleEditBoard}
             isVisible={isSidebarVisible}
+            user={user}
           />
-
-          <Columns
-            board={boards}
-            boardSelected={boardSelected}
-            onOpen={handleEditBoard}
-          />
+          {!boardSelected || boards.length === 0 ? (
+            <CreateNewBoard onBoardOpen={handleAddBoardMenu} />
+          ) : (
+            <Columns
+              board={boards}
+              boardSelected={activeBoardId}
+              onOpen={handleEditBoard}
+            />
+          )}
         </div>
       </div>
       {!isSidebarVisible && (
@@ -74,13 +96,7 @@ function BoardContainer({ boards }: BoardContainerProps) {
         </Button>
       )}
 
-      {/* <AddNewColumns /> */}
-  
-        <AddNewBoard
-          onBoardOpen={handleAddBoardMenu}
-          isOpen={isBoardMenuOpen}
-        />
-     
+      <AddNewBoard onBoardOpen={handleAddBoardMenu} isOpen={isBoardMenuOpen} />
     </ThemeContext.Provider>
   );
 }

@@ -1,4 +1,4 @@
-import Button from "./buttons/button";
+import Button from "../buttons/button";
 import Dialog from "./Dialog";
 type DeleteModelProps = {
   onOpen: (status: boolean) => void;
@@ -23,17 +23,19 @@ function DeleteModel({
         <p className="text-text-muted text-body">
           Are you sure you want to delete the ‘{current}’ {text2}
         </p>
-        <div className="flex flex-col gap-4 *:rounded-full *:py-2 *:font-bold">
+        <div className="flex flex-col justify-between gap-4 *:rounded-full *:py-2 *:font-bold lg:flex-row">
           <Button
             onClick={() => {
               onDelete();
-              onOpen(false);
             }}
-            className="bg-danger text-white"
+            className="bg-danger text-white lg:w-1/2"
           >
             Delete
           </Button>
-          <Button onClick={() => onOpen(false)} className="text-brand bg-page">
+          <Button
+            onClick={() => onOpen(false)}
+            className="text-brand bg-page lg:w-1/2"
+          >
             Cancel
           </Button>
         </div>

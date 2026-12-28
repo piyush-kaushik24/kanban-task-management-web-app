@@ -1,7 +1,8 @@
 import { useContext, useEffect } from "react";
-import Button from "./buttons/button";
-import IconSvg, { ICON } from "@/components/Icons";
+
+import IconSvg, { ICON } from "@/components/ui/Icons";
 import { ThemeContext } from "@/context/ThemeContext";
+import Button from "../buttons/button";
 
 function ThemeToggle() {
   const { theme, toggleTheme } = useContext(ThemeContext);

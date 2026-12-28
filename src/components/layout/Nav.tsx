@@ -1,9 +1,10 @@
-import Button from "./buttons/button";
+import Button from "../buttons/button";
 
-import IconSvg, { ICON } from "@/components/Icons";
-import ThemeToggle from "./ThemeToggle";
-import { Board } from "@/types/types";
-import SidebarButton from "./buttons/SideBarButton";
+import IconSvg, { ICON } from "@/components/ui/Icons";
+
+import { AuthUser, Board } from "@/types/types";
+import SidebarButton from "../buttons/SideBarButton";
+import ThemeToggle from "../ui/ThemeToggle";
 
 type NavProps = {
   board: Board[];
@@ -14,6 +15,7 @@ type NavProps = {
   onSelect?: (id: number) => void;
   onVisible?: () => void;
   isVisible?: boolean;
+  user: AuthUser;
 };
 function Nav({
   board,
@@ -24,6 +26,7 @@ function Nav({
   selectedBoard,
   isVisible,
   onVisible,
+  user,
 }: NavProps) {
   const boardsTotal = board.length;
   return (
@@ -33,9 +36,9 @@ function Nav({
           ALL BOARDS ( {boardsTotal} )
         </p>
 
-        <ul className="h-60 space-y-2 overflow-y-auto pl-1.5">
+        <ul className="max-h-60 overflow-y-auto">
           {board.map(({ id, name }) => (
-            <li key={id} className="mt-2">
+            <li key={id}>
               <button
                 aria-pressed={id === selectedBoard}
                 type="button"
@@ -46,14 +49,14 @@ function Nav({
                   onMenuOpen?.(false);
                 }}
               >
-                <IconSvg icon={ICON.board} />
-                <span>{name}</span>
+                <IconSvg icon={ICON.board} className="shrink-0" />
+                <span className="truncate">{name}</span>
               </button>
             </li>
           ))}
         </ul>
         <Button
-          className="text-brand mb-2 flex w-full gap-3 rounded-r-full py-4 pl-7.5 hover:bg-white focus-visible:rounded-r-full focus-visible:-outline-offset-4"
+          className="text-brand hover:bg-btn-secondary mb-2 flex w-full gap-3 rounded-r-full py-4 pl-6 focus-visible:rounded-r-full focus-visible:-outline-offset-4"
           onClick={() => {
             onAddBoard(true);
             onMenuOpen?.(false);
@@ -64,6 +67,13 @@ function Nav({
         </Button>
       </div>
       <div className="space-y-2">
+        <span className="flex items-center gap-2 pl-7.5">
+          <span className="bg-brand flex size-6 items-center justify-center rounded-full text-center text-white">
+            <span> {user.username.charAt(0).toUpperCase()}</span>
+          </span>
+          <h2 className="text-brand text-center">{user.username}</h2>
+        </span>
+
         <ThemeToggle />
 
         {onVisible && (

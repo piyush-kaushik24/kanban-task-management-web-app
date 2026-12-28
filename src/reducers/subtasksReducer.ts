@@ -1,4 +1,4 @@
-import { TaskError } from "@/components/AddNewTask";
+import { TaskError } from "@/components/tasks/AddNewTask";
 
 export type SubtaskItem = {
   id: string;
@@ -33,7 +33,7 @@ export function subtasksReducer(state: State, action: Action): State {
       return {
         ...state,
         subtask: state.subtask.filter((task) => task.id !== action.id),
-        error: state.error
+        error: state.error?.subtask
           ? {
               ...state.error,
               subtask: state.error.subtask.filter((_, i) => i !== action.index),

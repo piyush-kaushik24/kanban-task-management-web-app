@@ -1,14 +1,15 @@
 import { useEffect, useRef } from "react";
-import Button from "./buttons/button";
+import Button from "../buttons/button";
 import { MenuProps } from "@/types/types";
 
 type ActionMenuProps = {
   onClose: (status: boolean) => void;
   menu: MenuProps[];
   className: string;
+  onOpen?: (status: boolean) => void;
 };
 
-function ActionsMenu({ onClose, menu, className }: ActionMenuProps) {
+function ActionsMenu({ onClose, menu, className, onOpen }: ActionMenuProps) {
   const actionRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
     function handleClick(e: MouseEvent) {
@@ -37,6 +38,7 @@ function ActionsMenu({ onClose, menu, className }: ActionMenuProps) {
               onClick={() => {
                 onClose(false);
                 action.onClick();
+                onOpen?.(false);
               }}
             >
               {action.label}

@@ -1,6 +1,6 @@
 import { Board } from "@/types/types";
 import { useState } from "react";
-import Select from "./Select";
+import Select from "../forms/Select";
 
 type StatusMenuProps = {
   board: Board[];
@@ -9,7 +9,7 @@ type StatusMenuProps = {
 
 function StatusMenu({ board, boardSelected }: StatusMenuProps) {
   const defaultBoard = board.find((board) => board.id === boardSelected);
-  const defaultCol = defaultBoard?.columns[0].name ?? "";
+  const defaultCol = defaultBoard?.columns[0]?.name ?? "";
 
   const [colSelected, setColSelected] = useState(defaultCol);
   const currentCol = defaultBoard?.columns.find(
@@ -18,7 +18,7 @@ function StatusMenu({ board, boardSelected }: StatusMenuProps) {
 
   return (
     <div>
-      <label htmlFor="task-status">Current Status.</label>
+      <label htmlFor="task-status">Current Status</label>
       <Select
         name="status"
         id="task-status"

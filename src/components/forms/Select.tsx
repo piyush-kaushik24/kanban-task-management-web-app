@@ -1,4 +1,4 @@
-import IconSvg, { ICON } from "@/components/Icons";
+import IconSvg, { ICON } from "@/components/ui/Icons";
 type SelectProps = React.SelectHTMLAttributes<HTMLSelectElement> & {
   children: React.ReactNode;
 };

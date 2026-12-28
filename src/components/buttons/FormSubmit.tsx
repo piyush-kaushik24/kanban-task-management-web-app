@@ -1,4 +1,4 @@
-import Loader from "../Loader";
+import Loader from "../feedback/Loader";
 import Button from "./button";
 import { useFormStatus } from "react-dom";
 

@@ -1,5 +1,5 @@
 import React from "react";
-import IconSvg, { SvgComponent } from "@/components/Icons";
+import IconSvg, { SvgComponent } from "@/components/ui/Icons";
 import Button from "./button";
 type SidebarButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   icon: SvgComponent;

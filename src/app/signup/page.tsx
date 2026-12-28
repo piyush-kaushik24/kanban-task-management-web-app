@@ -1,4 +1,5 @@
-import SignUpForm from "@/components/SignupForm";
+
+import SignUpForm from "@/components/forms/SignupForm";
 import { getCurrentUser } from "@/lib/auth";
 import { Metadata } from "next";
 import { redirect } from "next/navigation";

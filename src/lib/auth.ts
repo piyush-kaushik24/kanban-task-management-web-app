@@ -56,13 +56,15 @@ export async function signup(formdata: FormData) {
     };
   }
   try {
-    const existingEmail = await sql`
+    const userExist = await sql`
   SELECT id FROM users_kanban
-  WHERE email = ${email}`;
+  WHERE email = ${email}
+  OR username = ${name}`;
 
-    if (existingEmail.length > 0) {
+    if (userExist.length > 0) {
       return {
         error: {
+          name: "Username not availabele",
           email: "Email already registered",
         },
       };
@@ -193,7 +195,7 @@ export async function logOut() {
     try {
       await sql`DELETE FROM sessions_kanban WHERE id = ${sessionId}`;
     } catch (error) {
-      console.error("logOut failed:", error);
+      return handleActionError(error, "logOut");
     }
     cookieStore.delete("session_id");
   }

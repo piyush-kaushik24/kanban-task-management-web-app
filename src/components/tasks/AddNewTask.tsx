@@ -1,20 +1,20 @@
 import Button from "@/components/buttons/button";
 import FormSubmit from "@/components/buttons/FormSubmit";
-import Input from "@/components/Input";
+import Input from "@/components/forms/Input";
 import { useReducer, useState } from "react";
-import IconSvg, { ICON } from "@/components/Icons";
+import IconSvg, { ICON } from "@/components/ui/Icons";
 import { Board } from "@/types/types";
-import StatusMenu from "./StatusMenu";
+import StatusMenu from "../menus/StatusMenu";
 import { addTask } from "@/lib/actions";
-import Dialog from "./Dialog";
-import Label from "./Label";
+import Dialog from "../overlays/Dialog";
+import Label from "../forms/Label";
 import { subtasksReducer } from "@/reducers/subtasksReducer";
-import AlertModel from "./AlertModel";
+import AlertModel from "../overlays/AlertModel";
 
 export type TaskError = {
-  title: string;
-  description: string;
-  subtask: string[];
+  title?: string;
+  description?: string;
+  subtask?: string[];
   form?: string;
 };
 type AddNewTaskProps = {
@@ -26,13 +26,13 @@ type AddNewTaskProps = {
 function AddNewTask({ board, boardSelected, isOpen, onOpen }: AddNewTaskProps) {
   const initailvalue = [
     {
-      id: crypto.randomUUID(),
+      id: "subtask-1",
       name: "subtask",
       title: "",
       placeholder: "e.g. Make coffee",
     },
     {
-      id: crypto.randomUUID(),
+      id: "subtask-2",
       name: "subtask",
       title: "",
       placeholder: "e.g. Drink coffee & smile",
@@ -59,14 +59,12 @@ function AddNewTask({ board, boardSelected, isOpen, onOpen }: AddNewTaskProps) {
       value: newTask,
     });
   }
-  async function handleSubmitTask(e: React.SubmitEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const formdata = new FormData(e.currentTarget);
+  async function handleSubmitTask(formData: FormData) {
     dispatch({
       type: "set_errors",
       error: null,
     });
-    const result = await addTask(formdata);
+    const result = await addTask(formData);
     if (result?.error) {
       dispatch({
         type: "set_errors",
@@ -103,7 +101,16 @@ function AddNewTask({ board, boardSelected, isOpen, onOpen }: AddNewTaskProps) {
     <div>
       {error?.form && <AlertModel key={error.form} message={error.form} />}
       <Dialog onOpen={onOpen} isOpen={isOpen} title="Add New Task ">
-        <form onSubmit={handleSubmitTask} className="flex flex-col gap-6">
+        <form
+          action={handleSubmitTask}
+          onSubmit={() =>
+            dispatch({
+              type: "set_errors",
+              error: null,
+            })
+          }
+          className="flex flex-col gap-6"
+        >
           <Input
             value={taskForm.title}
             id="title"

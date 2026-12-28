@@ -7,15 +7,16 @@ import {
   Task,
 } from "@/types/types";
 import { useState } from "react";
-import Dialog from "./Dialog";
+import Dialog from "../overlays/Dialog";
 import EditTask from "./EditTask";
-import Button from "./buttons/button";
-import IconSvg, { ICON } from "@/components/Icons";
-import ActionsMenu from "./ActionsMenu";
+import Button from "../buttons/button";
+import IconSvg, { ICON } from "@/components/ui/Icons";
+import ActionsMenu from "../menus/ActionsMenu";
 import { deleteTask, updateSubtaskStatus, updateTaskCol } from "@/lib/actions";
-import DeleteModel from "./DeleteModel";
-import Select from "./Select";
-import AlertModel from "./AlertModel";
+import DeleteModel from "../overlays/DeleteModel";
+import Select from "../forms/Select";
+import AlertModel from "../overlays/AlertModel";
+import Loader from "../feedback/Loader";
 
 type SubtaskProps = {
   currentSubTask: SubTask[] | null | undefined;
@@ -40,6 +41,7 @@ function Subtask({
   const [isActionMenu, setIsActionMenu] = useState(false);
   const [isDeleteModel, setIsDeleteModel] = useState(false);
   const [error, setError] = useState<FormError | null>(null);
+  const [showLoader, setShowLoader] = useState(false);
   function handleEditMenu(status: boolean) {
     setIsEditing(status);
   }
@@ -63,10 +65,13 @@ function Subtask({
       return;
     }
     setError(null);
+    setShowLoader(true);
     const result = await deleteTask(currentTask.id);
     if (result?.error) {
       setError(result.error);
     }
+    setIsDeleteModel(false);
+    setShowLoader(false);
   }
   async function handleUpdateStatus(id: number, status: boolean) {
     setError(null);
@@ -117,28 +122,35 @@ function Subtask({
           </p>
           <ul className="space-y-2">
             {currentSubTask.map((task) => (
-              <li
-                key={task.subTaskId}
-                className="bg-page flex flex-row-reverse items-center justify-end gap-4 rounded-lg p-4 text-sm font-bold"
-              >
-                <label htmlFor={`subTask-${task.subTaskId}`}>
-                  {task.status ? (
-                    <del className="text-text-muted"> {task.subTaskTitle}</del>
-                  ) : (
-                    <span> {task.subTaskTitle}</span>
-                  )}
-                </label>
-                <input
-                  name="subtask"
-                  id={`subTask-${task.subTaskId}`}
-                  defaultChecked={task.status}
-                  type="checkbox"
-                  onChange={async (e) => {
-                    const newStatus = e.currentTarget.checked;
+              <li key={task.subTaskId}>
+                <label
+                  htmlFor={`subTask-${task.subTaskId}`}
+                  className="bg-page hover:bg-brand-hover/20 group/subtask has-focus-visible:outline-brand flex cursor-pointer items-center gap-4 rounded-lg p-4 text-sm font-bold has-focus-visible:outline-2"
+                >
+                  <span className="grid">
+                    <input
+                      name="subtask"
+                      id={`subTask-${task.subTaskId}`}
+                      defaultChecked={task.status}
+                      type="checkbox"
+                      onChange={async (e) => {
+                        const newStatus = e.currentTarget.checked;
 
-                    await handleUpdateStatus(task.subTaskId, newStatus);
-                  }}
-                />
+                        await handleUpdateStatus(task.subTaskId, newStatus);
+                      }}
+
+                      className="border-text-muted group-has-checked/subtask:bg-brand group-has-checked/subtask:border-brand col-start-1 row-start-1 size-4 appearance-none rounded-sm border-2 focus-visible:outline-transparent"
+                    />
+                    <IconSvg
+                      icon={ICON.check}
+                      className="col-start-1 row-start-1 hidden place-self-center group-has-checked/subtask:block"
+                    />
+                  </span>
+
+                  <span className="group-has-checked/subtask:text-text-muted group-has-checked/subtask:decoration-text-main group-has-checked/subtask:line-through">
+                    {task.subTaskTitle}
+                  </span>
+                </label>
               </li>
             ))}
           </ul>
@@ -173,6 +185,7 @@ function Subtask({
           </div>
           {isActionMenu && (
             <ActionsMenu
+              onOpen={onOpen}
               onClose={handleActionMenu}
               menu={menuItems}
               className="absolute top-10 right-0"
@@ -180,6 +193,7 @@ function Subtask({
           )}
         </div>
       </Dialog>
+      {showLoader && <Loader />}
       {isEditing && (
         <EditTask
           isOpen={isEditing}

@@ -1,4 +1,4 @@
-import { TaskError } from "@/components/AddNewTask";
+import { TaskError } from "@/components/tasks/AddNewTask";
 import { SubTask } from "@/types/types";
 
 type EditSubtask = {
@@ -32,7 +32,7 @@ export function editSubtaskReducer(state: State, action: Action): State {
         editSubtasks: state.editSubtasks.filter(
           (task) => task.subTaskId !== action.id,
         ),
-        error: state.error
+        error: state.error?.subtask
           ? {
               ...state.error,
               subtask: state.error.subtask.filter((_, i) => i !== action.index),

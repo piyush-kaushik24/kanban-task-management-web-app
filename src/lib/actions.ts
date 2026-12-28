@@ -73,9 +73,9 @@ export async function addNewBoard(formData: FormData) {
       newColumn.map(
         (col) => sql`
           INSERT INTO columns_kanban
-            (user_id, board_id, columns_name, position)
+            (user_id, board_id, columns_name)
           VALUES
-            (${user.id}, ${insertBoard.id}, ${col}, 50)
+            (${user.id}, ${insertBoard.id}, ${col})
         `,
       ),
     );
@@ -85,14 +85,14 @@ export async function addNewBoard(formData: FormData) {
 
   revalidatePath("/dashboard");
 }
-
 export async function addTask(formdata: FormData) {
   const rawTitle = formdata.get("task-title");
   const rawDescription = formdata.get("task-description");
   const rawSubtasks = formdata.getAll("subtask");
   const rawColId = formdata.get("colId");
-  const coId = Number(rawColId);
-  if (!Number.isInteger(coId) || coId <= 0) {
+
+  const colId = Number(rawColId);
+  if (!Number.isInteger(colId) || colId <= 0) {
     return handleInvalidId("Column");
   }
 
@@ -100,10 +100,10 @@ export async function addTask(formdata: FormData) {
   const description =
     typeof rawDescription === "string" ? rawDescription.trim() : "";
 
-  const subtask = rawSubtasks.map((task) =>
+  const subtasks = rawSubtasks.map((task) =>
     typeof task === "string" ? task.trim() : "",
   );
-  const subtaskError = subtask.map((task) =>
+  const subtaskError = subtasks.map((task) =>
     task === "" ? "Can't be empty" : "",
   );
   const hasSubtaskError = subtaskError.some((err) => err !== "");
@@ -119,28 +119,40 @@ export async function addTask(formdata: FormData) {
   }
 
   const user = await requireUser();
+
   try {
     const [col] = await sql`
-  SELECT c.id
-  FROM columns_kanban c
-  JOIN boards_kanban b ON b.id = c.board_id
-  WHERE c.id = ${coId}
-  AND b.user_id = ${user.id}
-`;
+      SELECT c.id
+      FROM columns_kanban c
+      JOIN boards_kanban b ON b.id = c.board_id
+      WHERE c.id = ${colId}
+      AND b.user_id = ${user.id}
+    `;
 
     if (!col) {
       return handleInvalidId("Column");
     }
 
     const [insertTask] = await sql`
-   INSERT INTO tasks_kanban (user_id , column_id, title,description ,position)
-   VALUES (${user?.id}, ${col.id} , ${title},${description},${99}) RETURNING id`;
+      INSERT INTO tasks_kanban (user_id, column_id, title, description, position)
+      SELECT
+        ${user.id},
+        ${col.id},
+        ${title},
+        ${description},
+        COALESCE(MAX(position), -1) + 1
+      FROM tasks_kanban
+      WHERE column_id = ${col.id}
+      AND user_id = ${user.id}
+      RETURNING id
+    `;
 
     await Promise.all(
-      subtask.map(
-        (task) =>
-          sql`INSERT INTO subtasks_kanban (user_id, task_id,title)
-      VALUES(${user?.id} ,${insertTask.id},${task})`,
+      subtasks.map(
+        (task) => sql`
+          INSERT INTO subtasks_kanban (user_id, task_id, title)
+          VALUES (${user.id}, ${insertTask.id}, ${task})
+        `,
       ),
     );
   } catch (error) {
@@ -149,7 +161,6 @@ export async function addTask(formdata: FormData) {
 
   revalidatePath("/dashboard");
 }
-
 export async function editTask(formData: FormData) {
   const rawTitle = formData.get("title");
   const rawDescription = formData.get("description");
@@ -273,7 +284,17 @@ export async function editBoard(formData: FormData) {
     typeof id === "string" && id !== "" ? Number(id) : null,
   );
 
-  const colError = columns.map((err) => (err === "" ? "Can't be empty" : ""));
+  const seenColumns = new Set<string>();
+
+  const colError = columns.map((col) => {
+    if (col === "") return "Can't be empty";
+
+    const key = col.toLowerCase();
+    if (seenColumns.has(key)) return "Used already";
+
+    seenColumns.add(key);
+    return "";
+  });
   const hasError = colError.some((err) => err !== "");
 
   if (!board || hasError) {
@@ -321,8 +342,8 @@ export async function editBoard(formData: FormData) {
         `;
         }
         return sql`
-      INSERT INTO columns_kanban (user_id, board_id, columns_name,position)
-      VALUES (${user.id}, ${boardId}, ${title}, 40)
+      INSERT INTO columns_kanban (user_id, board_id, columns_name)
+      VALUES (${user.id}, ${boardId}, ${title})
     `;
       }),
     );

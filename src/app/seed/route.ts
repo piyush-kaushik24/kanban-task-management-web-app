@@ -37,15 +37,13 @@ async function createTables() {
   await sql`CREATE TABLE IF NOT EXISTS boards_kanban(
     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     user_id INTEGER REFERENCES users_kanban(id) ON DELETE CASCADE NOT NULL,
-    board_name TEXT NOT NULL,
-    UNIQUE (user_id, board_name)
+    board_name TEXT NOT NULL
   )`;
   await sql`CREATE TABLE IF NOT EXISTS columns_kanban(
     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     user_id INTEGER REFERENCES users_kanban(id) ON DELETE CASCADE NOT NULL,
     board_id INTEGER REFERENCES boards_kanban(id) ON DELETE CASCADE NOT NULL,
     columns_name TEXT NOT NULL,
-    position INTEGER NOT NULL,
     UNIQUE (board_id, columns_name)
   )`;
   await sql`CREATE TABLE IF NOT EXISTS tasks_kanban(
@@ -55,7 +53,6 @@ async function createTables() {
     title TEXT NOT NULL,
     description TEXT NOT NULL,
     position INTEGER NOT NULL
-
   )`;
   await sql`CREATE TABLE IF NOT EXISTS subtasks_kanban(
     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -63,12 +60,10 @@ async function createTables() {
     task_id INTEGER REFERENCES tasks_kanban(id) ON DELETE CASCADE NOT NULL,
     title TEXT NOT NULL,
     is_completed BOOLEAN DEFAULT FALSE NOT NULL
-
   )`;
 }
 
 async function seedBoardsForUser(userId: number) {
-  // process.cwd() points to .../solution, so ".." reaches .../starter-code/data.json
   const filePath = path.join(process.cwd(), "..", "starter-code", "data.json");
   const fileContents = await readFile(filePath, "utf-8");
   const data: SeedData = JSON.parse(fileContents);
@@ -77,19 +72,15 @@ async function seedBoardsForUser(userId: number) {
     const [insertedBoard] = await sql`
       INSERT INTO boards_kanban (user_id, board_name)
       VALUES (${userId}, ${board.name})
-      ON CONFLICT (user_id, board_name)
-      DO UPDATE SET board_name = EXCLUDED.board_name
       RETURNING id
     `;
 
-    for (const [colIndex, column] of board.columns.entries()) {
+    for (const column of board.columns) {
       const [insertedColumn] = await sql`
-        INSERT INTO columns_kanban (user_id, board_id, columns_name, position)
-        VALUES (${userId}, ${insertedBoard.id}, ${column.name}, ${colIndex})
-        ON CONFLICT (board_id, columns_name)
-        DO UPDATE SET position = EXCLUDED.position
-        RETURNING id
-      `;
+    INSERT INTO columns_kanban (user_id, board_id, columns_name)
+    VALUES (${userId}, ${insertedBoard.id}, ${column.name})
+    RETURNING id
+  `;
 
       for (const [taskIndex, task] of column.tasks.entries()) {
         const [insertedTask] = await sql`

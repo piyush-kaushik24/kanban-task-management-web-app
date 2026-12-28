@@ -1,16 +1,17 @@
-import IconSvg, { ICON } from "@/components/Icons";
-import { useState } from "react";
-import Button from "./buttons/button";
-import { Board, FormError, MenuProps } from "@/types/types";
-import AddNewTask from "./AddNewTask";
-import ActionsMenu from "./ActionsMenu";
-import EditBoard from "./EditBoard";
+import IconSvg, { ICON } from "@/components/ui/Icons";
+import { useEffect, useState } from "react";
+import Button from "../buttons/button";
+import { AuthUser, Board, FormError, MenuProps } from "@/types/types";
+import AddNewTask from "../tasks/AddNewTask";
+import ActionsMenu from "../menus/ActionsMenu";
+import EditBoard from "../boards/EditBoard";
 import { deleteBoard } from "@/lib/actions";
-import DeleteModel from "./DeleteModel";
+import DeleteModel from "../overlays/DeleteModel";
 import { logOut } from "@/lib/auth";
 import NavbarMobile from "./NavbarMobile";
 import LogoDesktop from "./LogoDesktop";
-import AlertModel from "./AlertModel";
+import AlertModel from "../overlays/AlertModel";
+import Loader from "../feedback/Loader";
 type HeaderProps = {
   board: Board[];
   boardSelected: number | null;
@@ -19,6 +20,7 @@ type HeaderProps = {
   onOpen: (status: boolean) => void;
   isOpen: boolean;
   isVisible: boolean;
+  user: AuthUser;
 };
 
 function Header({
@@ -29,17 +31,38 @@ function Header({
   onOpen,
   isOpen,
   isVisible,
+  user,
 }: HeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isTaskMenuOpen, setIsTaskMenuOpen] = useState(false);
-  const [boardId, setBoardId] = useState<number | null>(null);
 
   const [isActionMenu, setIsActionMenu] = useState(false);
   const [isDeleteModel, setIsDeleteModel] = useState(false);
   const [error, setError] = useState<FormError | null>(null);
+  const [showLoader, setShowLoader] = useState(false);
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(min-width: 1024px)");
+
+    function handleBreakpointChange(e: MediaQueryListEvent) {
+      if (e.matches) {
+        setIsMenuOpen(false);
+      }
+    }
+
+    mediaQuery.addEventListener("change", handleBreakpointChange);
+    return () =>
+      mediaQuery.removeEventListener("change", handleBreakpointChange);
+  }, []);
 
   async function handleLogOut() {
+    setError(null);
+    setShowLoader(true);
     const result = await logOut();
+
+    if (result.error) {
+      setError(result.error);
+    }
+    setShowLoader(false);
   }
 
   const findBoard = board.find((b) => b.id === boardSelected);
@@ -47,9 +70,7 @@ function Header({
   function handleBoardMenu(status: boolean) {
     setIsMenuOpen(status);
   }
-  function handleSelectedBoard(id: number) {
-    setBoardId(id);
-  }
+
   function handleActionMenu(status: boolean) {
     setIsActionMenu(status);
   }
@@ -60,11 +81,16 @@ function Header({
     if (!boardSelected) {
       return;
     }
+
     setError(null);
+    setShowLoader(true);
+
     const result = await deleteBoard(boardSelected);
     if (result?.error) {
       setError(result.error);
     }
+    setIsDeleteModel(false);
+    setShowLoader(false);
   }
   const menuItems: MenuProps[] = [
     {
@@ -79,19 +105,19 @@ function Header({
   ];
 
   return (
-    <div className="border-border relative flex min-h-0 border-b-2">
+    <div className="border-border relative flex min-h-0 shrink-0 border-b-2">
       {error?.form && <AlertModel key={error.form} message={error.form} />}
       {!isVisible && <LogoDesktop className="border-border border-r-2" />}
-      <header className="bg-card flex w-full items-center justify-between p-4 lg:p-6">
-        <div className="flex items-center gap-2">
-          <IconSvg icon={ICON.logoMobile} className="h-6 lg:hidden" />
+      <header className="bg-card flex w-full min-w-0 flex-1 items-center justify-between gap-4 p-4 lg:p-6">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <IconSvg icon={ICON.logoMobile} className="h-6 shrink-0 lg:hidden" />
           <Button
             aria-expanded={isMenuOpen}
             onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="flex items-center gap-2 lg:pointer-events-none"
+            className="flex min-w-0 flex-1 items-center gap-2 lg:pointer-events-none lg:hidden"
           >
-            <span className="text-title-lg xl:text-title-xl lg:text-xl">
-              <h1> {findBoard ? currentBoard : "No boards"} </h1>
+            <span className="text-title-lg xl:text-title-xl min-w-0 truncate lg:text-xl">
+              {findBoard ? currentBoard : "No boards"}
             </span>
 
             <IconSvg
@@ -99,15 +125,19 @@ function Header({
               className="lg:hidden"
             />
           </Button>
+          <h1 className="text-title-lg xl:text-title-xl hidden min-w-0 truncate lg:block lg:text-xl">
+            {findBoard ? currentBoard : "No boards"}
+          </h1>
         </div>
-        <div className="flex items-center gap-3 md:gap-6">
+        <div className="lg::gap-6 flex shrink-0 items-center gap-3">
           <Button
-            className="bg-brand flex items-center justify-center gap-2 rounded-full px-4 py-2"
+            disabled={!findBoard}
+            className={`${!findBoard || findBoard.columns.length === 0 ? "cursor-not-allowed opacity-50" : ""} bg-brand flex items-center justify-center gap-2 rounded-full px-4 lg:py-3.5`}
             onClick={() => setIsTaskMenuOpen(true)}
           >
-            <IconSvg icon={ICON.addTaskMobile} />
+            <span className="text-xl font-bold text-white lg:hidden">+</span>
             <span className="text-title-md sr-only text-white lg:not-sr-only">
-              Add New Task
+              + Add New Task
             </span>
           </Button>
           <Button aria-label="Log out" onClick={handleLogOut}>
@@ -115,14 +145,18 @@ function Header({
           </Button>
 
           <Button
+            disabled={!findBoard}
             aria-label="Board actions"
             aria-expanded={isActionMenu}
             onClick={() => setIsActionMenu(true)}
+            className={`${!findBoard ? "cursor-not-allowed" : ""}`}
           >
             <IconSvg icon={ICON.verticalEllipsis} />
           </Button>
         </div>
       </header>
+      {showLoader && <Loader />}
+      {error?.form && <AlertModel message={error.form} />}
 
       <AddNewTask
         board={board}
@@ -138,21 +172,25 @@ function Header({
           onAddBoard={onAddBoard}
           onMenuOpen={handleBoardMenu}
           isMenuOpen={isMenuOpen}
-          selectedBoard={boardId}
-          onSelect={handleSelectedBoard}
+          selectedBoard={boardSelected}
+          user={user}
         />
       )}
       {isActionMenu && (
         <ActionsMenu
           onClose={handleActionMenu}
-          // onDelete={handleDeleteBoard}
           menu={menuItems}
           className="absolute top-13 right-2 translate-y-5"
         />
       )}
 
       {findBoard && (
-        <EditBoard isOpen={isOpen} onOpen={onOpen} currentBoard={findBoard} />
+        <EditBoard
+          key={findBoard.id}
+          isOpen={isOpen}
+          onOpen={onOpen}
+          currentBoard={findBoard}
+        />
       )}
       {isDeleteModel && (
         <DeleteModel

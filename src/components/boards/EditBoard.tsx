@@ -1,12 +1,12 @@
 import { useState } from "react";
-import Dialog from "./Dialog";
-import Input from "./Input";
-import Button from "./buttons/button";
-import FormSubmit from "./buttons/FormSubmit";
-import IconSvg, { ICON } from "@/components/Icons";
+import Dialog from "../overlays/Dialog";
+import Input from "../forms/Input";
+import Button from "../buttons/button";
+import FormSubmit from "../buttons/FormSubmit";
+import IconSvg, { ICON } from "@/components/ui/Icons";
 import { Board, FormError } from "@/types/types";
 import { editBoard } from "@/lib/actions";
-import AlertModel from "./AlertModel";
+import AlertModel from "../overlays/AlertModel";
 type EditBoardProps = {
   onOpen: (status: boolean) => void;
   isOpen: boolean;
@@ -25,6 +25,8 @@ function EditBoard({ onOpen, isOpen, currentBoard }: EditBoardProps) {
 
     if (result?.error) {
       setError(result.error);
+    } else {
+      onOpen(false);
     }
   }
 

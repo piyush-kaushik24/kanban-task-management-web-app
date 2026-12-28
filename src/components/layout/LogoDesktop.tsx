@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import IconSvg, { ICON } from "@/components/Icons";
+import IconSvg, { ICON } from "@/components/ui/Icons";
 import { ThemeContext } from "@/context/ThemeContext";
 type LogoDesktopProps = {
   className?: string;

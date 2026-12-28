@@ -1,4 +1,4 @@
-import { Board } from "@/types/types";
+import { AuthUser, Board } from "@/types/types";
 import Nav from "./Nav";
 import LogoDesktop from "./LogoDesktop";
 type SideBarProps = {
@@ -8,6 +8,7 @@ type SideBarProps = {
   selectedBoard: number | null;
   onVisible: () => void;
   isVisible: boolean;
+  user: AuthUser;
 };
 function SideBar({
   board,
@@ -16,6 +17,7 @@ function SideBar({
   selectedBoard,
   isVisible,
   onVisible,
+  user,
 }: SideBarProps) {
   return (
     <aside
@@ -29,6 +31,7 @@ function SideBar({
         selectedBoard={selectedBoard}
         onVisible={onVisible}
         isVisible={isVisible}
+        user={user}
       />
     </aside>
   );

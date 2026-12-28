@@ -1,9 +1,7 @@
 @import "tailwindcss";
 
-/* Lets you use dark:... classes when <html data-theme="dark"> is set */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* 1. STATIC TOKENS (same in both light and dark mode) */
 @theme {
   /* Brand & status colors */
   --color-brand: #635fc7;
@@ -16,7 +14,7 @@
   --color-dot-purple: #8471f2;
   --color-dot-green: #67e2ae;
 
-  /* Typography scale (size + line-height + weight bundled into one class) */
+  /* Typography scale */
   --text-title-xl: 1.5rem;
   --text-title-xl--line-height: 1.875rem;
   --text-title-xl--font-weight: 700;
@@ -45,10 +43,6 @@
   /* Shadows */
   --shadow-card: 0 4px 6px rgb(54 78 126 / 0.1);
   --shadow-dropdown: 0 10px 20px rgb(54 78 126 / 0.25);
-
-  /* Helpful layout spacing (optional) */
-  --spacing-sidebar: 18.75rem; /* 300px -> lets you write w-sidebar */
-  --spacing-header: 6rem; /* 96px  -> lets you write h-header */
 }
 
 /* 2. DYNAMIC TOKENS (point to CSS variables that swap in dark mode) */
@@ -66,7 +60,6 @@
   --color-column-bottom: var(--column-bottom);
 }
 
-/* 3. LIGHT & DARK VALUES + BASE STYLES */
 @layer base {
   :root {
     color-scheme: light;
@@ -89,7 +82,7 @@
     --card-bg: #2b2c37;
     --border-color: #3e3f4e;
     --text-main: #ffffff;
-    --text-muted: #8794A9;
+    --text-muted: #8794a9;
     --btn-secondary: #ffffff;
     --btn-secondary-hover: #d8d7f1;
     --column-top: rgb(43 44 55 / 0.25);

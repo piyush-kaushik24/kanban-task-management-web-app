@@ -1,7 +1,8 @@
-import BoardContainer from "@/components/BoardContainer";
+import BoardContainer from "@/components/boards/BoardContainer";
 import { getCurrentUser } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { Board, BoardRow, Column, Task } from "@/types/types";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 async function Dashboard() {
@@ -22,14 +23,14 @@ async function Dashboard() {
     s.title AS "subTaskTitle" ,
     s.is_completed AS "status"
     FROM boards_kanban b
-    INNER JOIN columns_kanban c
+    LEFT JOIN columns_kanban c
     ON b.id = c.board_id
     LEFT JOIN tasks_kanban t 
     ON t.column_id = c.id
     LEFT JOIN subtasks_kanban s
     ON s.task_id = t.id
     WHERE b.user_id = ${user?.id}
-    ORDER BY c.position ASC , t.position ASC
+    ORDER BY b.id ASC , c.id ASC , t.position ASC, s.id ASC 
 `) as BoardRow[];
 
   const boardMap = new Map<number, Board>();
@@ -49,14 +50,9 @@ async function Dashboard() {
 
       boardMap.set(row.boardId, board);
     }
-
-    // 2. Skip this row if it has no column
-    // (don't return null from Dashboard!)
     if (row.columnId === null || row.colName === null) {
       continue;
     }
-
-    // 3. Get or create the column and attach it to the board once
     let col = colMap.get(row.columnId);
 
     if (!col) {
@@ -100,10 +96,11 @@ async function Dashboard() {
   }
 
   const boards = Array.from(boardMap.values());
+  const isDark = (await cookies()).get("theme")?.value === "dark";
 
   return (
     <div className="bg-page min-h-screen">
-      <BoardContainer boards={boards} />
+      <BoardContainer boards={boards} user={user} initialTheme={isDark} />
     </div>
   );
 }

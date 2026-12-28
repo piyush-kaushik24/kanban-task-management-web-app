@@ -1,14 +1,13 @@
 "use client";
 import FormSubmit from "@/components/buttons/FormSubmit";
 import VisibilityButton from "@/components/buttons/VisibilityButton";
-import Input from "@/components/Input";
-import { ICON } from "@/components/Icons";
+import Input from "@/components/forms/Input";
+import { ICON } from "@/components/ui/Icons";
 import { login } from "@/lib/auth";
 import { FormError } from "@/types/types";
-import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import ErrorMessage from "./ErrorMessage";
+import ErrorMessage from "../feedback/ErrorMessage";
 
 function LoginForm() {
   const [error, setError] = useState<FormError | null>(null);
@@ -25,17 +24,8 @@ function LoginForm() {
     }
   }
   return (
-    <main className="bg-page mx-auto flex min-h-screen items-center">
+    <main className="bg-page mx-auto flex min-h-screen items-center px-4">
       <div className="bg-card space-y-6 rounded-2xl p-6">
-        <div className="flex justify-center">
-          <Image
-            width={153}
-            height={26}
-            src={ICON.logoDark}
-            alt=""
-            className="h-6 w-auto"
-          />
-        </div>
         <div>
           <h1 className="text-2xl font-bold">Welcome to Kanban!</h1>
           <p className="text-text-muted font-medium">
@@ -44,7 +34,7 @@ function LoginForm() {
         </div>
         <form
           action={handleLogin}
-          onClick={() => setError(null)}
+          onSubmit={() => setError(null)}
           className="flex flex-col gap-4"
         >
           {error?.form && <ErrorMessage message={error.form} />}

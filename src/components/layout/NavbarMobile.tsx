@@ -1,4 +1,4 @@
-import { Board } from "@/types/types";
+import { AuthUser, Board } from "@/types/types";
 import { useEffect, useRef } from "react";
 import Nav from "./Nav";
 
@@ -7,9 +7,9 @@ type BoardMenuProps = {
   onBoardSelect: (id: number) => void;
   onAddBoard: (status: boolean) => void;
   onMenuOpen: (status: boolean) => void;
-  onSelect: (id: number) => void;
   selectedBoard: number | null;
   isMenuOpen: boolean;
+  user: AuthUser;
 };
 
 function NavbarMobile({
@@ -19,7 +19,7 @@ function NavbarMobile({
   onMenuOpen,
   isMenuOpen,
   selectedBoard,
-  onSelect,
+  user,
 }: BoardMenuProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   useEffect(() => {
@@ -50,8 +50,8 @@ function NavbarMobile({
         onMenuOpen={onMenuOpen}
         onAddBoard={onAddBoard}
         onBoardSelect={onBoardSelect}
-        onSelect={onSelect}
         selectedBoard={selectedBoard}
+        user={user}
       />
     </dialog>
   );

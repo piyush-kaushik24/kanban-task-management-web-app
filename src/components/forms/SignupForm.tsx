@@ -1,14 +1,13 @@
 "use client";
 import FormSubmit from "@/components/buttons/FormSubmit";
 import VisibilityButton from "@/components/buttons/VisibilityButton";
-import Input from "@/components/Input";
-import { ICON } from "@/components/Icons";
+import Input from "@/components/forms/Input";
+import { ICON } from "@/components/ui/Icons";
 import { signup } from "@/lib/auth";
 import { FormError } from "@/types/types";
-import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import ErrorMessage from "./ErrorMessage";
+import ErrorMessage from "../feedback/ErrorMessage";
 
 function SignUpForm() {
   const [error, setError] = useState<FormError | null>(null);
@@ -41,17 +40,8 @@ function SignUpForm() {
   }
 
   return (
-    <main className="bg-page mx-auto flex min-h-screen items-center py-4">
+    <main className="bg-page mx-auto flex min-h-screen items-center px-4 py-4">
       <div className="bg-card space-y-6 rounded-2xl p-6">
-        <div className="flex justify-center">
-          <Image
-            width={153}
-            height={26}
-            src={ICON.logoDark}
-            alt=""
-            className="h-6 w-auto"
-          />
-        </div>
         <div>
           <h1 className="text-2xl font-bold">Join Khanban now!</h1>
           <p className="text-text-muted font-medium">
@@ -71,8 +61,8 @@ function SignUpForm() {
             name="name"
             type="text"
             value={form.name}
-            placeholder="Piyush Kaushik"
-            label="Full Name"
+            placeholder="piyush25"
+            label="Username"
             onChange={(e) => {
               if (error) {
                 setError({ ...error, name: "" });
@@ -114,7 +104,7 @@ function SignUpForm() {
               errorMessage={error?.password}
             />
             <VisibilityButton
-              aria-label={`${isHidden ? "Show password" : "Hide password"}`}
+              aria-label={`${isHidden.password ? "Show password" : "Hide password"}`}
               onClick={() =>
                 setIsHidden({ ...isHidden, password: !isHidden.password })
               }
@@ -151,7 +141,7 @@ function SignUpForm() {
             />
           </div>
           <p>
-            Already have an account?
+            Already have an account? {""}
             <Link href={"/login"} className="text-brand font-medium underline">
               Login
             </Link>

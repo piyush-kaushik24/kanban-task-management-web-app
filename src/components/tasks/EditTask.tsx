@@ -1,15 +1,15 @@
 import { useReducer, useState } from "react";
-import Dialog from "./Dialog";
-import Input from "./Input";
-import Button from "./buttons/button";
-import FormSubmit from "./buttons/FormSubmit";
-import IconSvg, { ICON } from "@/components/Icons";
+import Dialog from "../overlays/Dialog";
+import Input from "../forms/Input";
+import Button from "../buttons/button";
+import FormSubmit from "../buttons/FormSubmit";
+import IconSvg, { ICON } from "@/components/ui/Icons";
 import { Board, Column, SubTask, Task } from "@/types/types";
 import { editTask } from "@/lib/actions";
-import Select from "./Select";
-import Label from "./Label";
+import Select from "../forms/Select";
+import Label from "../forms/Label";
 import { editSubtaskReducer } from "@/reducers/EditSubtaskReducer";
-import ErrorMessage from "./ErrorMessage";
+import ErrorMessage from "../feedback/ErrorMessage";
 type EditTaskProps = {
   onOpen: (status: boolean) => void;
   isOpen: boolean;
@@ -57,14 +57,11 @@ function EditTask({
       value: newTask,
     });
   }
-  async function handleSubmitTask(e: React.SubmitEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const formdata = new FormData(e.currentTarget);
+  async function handleEditTask(formdata: FormData) {
     dispatch({
       type: "set_errors",
       error: null,
     });
-    // setError(null);
     const result = await editTask(formdata);
 
     if (result?.error) {
@@ -72,9 +69,9 @@ function EditTask({
         type: "set_errors",
         error: result?.error,
       });
+    } else {
+      onOpen(false);
     }
-
-    // onOpen(false)
   }
   function handleSubtaskValue(value: string, index: number) {
     dispatch({
@@ -89,12 +86,6 @@ function EditTask({
       id: id,
       index: index,
     });
-    // if (error?.subtask) {
-    //   setError({
-    //     ...error,
-    //     subtask: error?.subtask.filter((_, i) => i !== index),
-    //   });
-    // }
   }
   function handleActivecol(name: string) {
     setActiveCol(name);
@@ -103,7 +94,16 @@ function EditTask({
   return (
     <Dialog onOpen={onOpen} isOpen={isOpen} title="Edit Task">
       {error?.form && <ErrorMessage message={error.form} />}
-      <form onSubmit={handleSubmitTask} className="flex flex-col gap-6">
+      <form
+        action={handleEditTask}
+        onSubmit={() =>
+          dispatch({
+            type: "set_errors",
+            error: null,
+          })
+        }
+        className="flex flex-col gap-6"
+      >
         <Input
           value={taskForm.title}
           id="title"
@@ -117,9 +117,6 @@ function EditTask({
               type: "clear_field",
               field: "title",
             });
-            // if (error) {
-            //   setError({ ...error, title: "" });
-            // }
           }}
         />
         <div>
@@ -136,9 +133,6 @@ function EditTask({
                 type: "clear_field",
                 field: "description",
               });
-              // if (error) {
-              //   setError({ ...error, description: "" });
-              // }
             }}
           ></textarea>
           {error?.description && (
@@ -162,15 +156,6 @@ function EditTask({
                   aria-label={`Subtask ${index + 1}`}
                   onChange={(e) => {
                     handleSubtaskValue(e.target.value, index);
-
-                    // if (error?.subtask) {
-                    //   setError({
-                    //     ...error,
-                    //     subtask: error.subtask.map((err, i) =>
-                    //       i === index ? "" : err,
-                    //     ),
-                    //   });
-                    // }
                   }}
                 />
                 <input

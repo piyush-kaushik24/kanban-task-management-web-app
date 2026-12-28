@@ -1,12 +1,12 @@
 import Button from "@/components/buttons/button";
-import IconSvg, { ICON } from "@/components/Icons";
-import Input from "@/components/Input";
+import IconSvg, { ICON } from "@/components/ui/Icons";
+import Input from "@/components/forms/Input";
 import { useState } from "react";
-import FormSubmit from "./buttons/FormSubmit";
+import FormSubmit from "../buttons/FormSubmit";
 import { FormError } from "@/types/types";
-import Dialog from "./Dialog";
+import Dialog from "../overlays/Dialog";
 import { addNewBoard } from "@/lib/actions";
-import AlertModel from "./AlertModel";
+import AlertModel from "../overlays/AlertModel";
 
 type NewColumn = {
   id: string;
@@ -20,12 +20,12 @@ type AddNewBoardProps = {
 function AddNewBoard({ onBoardOpen, isOpen }: AddNewBoardProps) {
   const initailvalue = [
     {
-      id: crypto.randomUUID(),
+      id: "col-1",
       name: "newcolumn",
       title: "Todo",
     },
     {
-      id: crypto.randomUUID(),
+      id: "col-2",
       name: "newcolumn",
       title: "Doing",
     },
